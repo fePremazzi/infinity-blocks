@@ -30,6 +30,8 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 
 <!-- uma linha por ticket fechado -->
 
+- [Referências de ambientação, telas e sonorização](issues/02-referencias-de-ambientacao.md): tema muda por marcos de progresso; Tabuleiro centralizado de 160×320 com células de 16 px; 17 eventos de SFX; temas candidatos cosmos ou fractal
+
 ## Not yet specified
 
 - **Fluxo de telas e menus:** quais telas existem (splash, título, seleção de modo, opções, recordes, pausa, game over, resultados), como se navega entre elas e quais itens a tela de opções tem. Depende da direção de arte e das regras finais.
