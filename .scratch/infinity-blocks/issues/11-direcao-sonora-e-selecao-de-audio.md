@@ -6,7 +6,7 @@ Blocked by: 02, 07, 12
 
 ## Question
 
-Qual é a direção sonora do Infinity Blocks e quais faixas e SFX do Epidemic Sound entram? É preciso decidir:
+Qual é a direção sonora do Infinity Blocks e quais faixas e SFX entram? É preciso decidir:
 - o estilo musical, coerente com a ambientação
 - quantas faixas: menu, uma por modo, ou faixas que mudam por nível
 - se a música reage ao perigo ou à velocidade

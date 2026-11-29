@@ -4,7 +4,7 @@ Labels: wayfinder:map
 
 ## Destination
 
-Um **documento de design e uma especificação técnica completos** do Infinity Blocks. Ficam definidos: regras, modos, controles, arquitetura pronta para online, direção de arte (com paleta e um sprite-protótipo no Aseprite), layout das telas e a seleção de música e SFX do Epidemic Sound. Com isso, a implementação começa sem nenhuma decisão pendente.
+Um **documento de design e uma especificação técnica completos** do Infinity Blocks. Ficam definidos: regras, modos, controles, arquitetura pronta para online, direção de arte (com paleta e um sprite-protótipo no Aseprite), layout das telas e a fonte licenciada e a seleção de música e SFX. Com isso, a implementação começa sem nenhuma decisão pendente.
 
 ## Notes
 
