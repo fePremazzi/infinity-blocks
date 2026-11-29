@@ -1,0 +1,52 @@
+# Infinity Blocks
+
+Jogo original de quebra-cabeça do gênero *falling-block* para PC Desktop. Só tem modo solo offline, mas foi pensado para virar multiplayer online no futuro.
+
+## Language
+
+**Infinity Blocks**:
+O nome do jogo. É uma criação original do gênero: não usa marca, música nem visual de nenhum jogo existente.
+_Avoid_: Tetris, clone
+
+**Simulação** (Simulation):
+O estado do jogo e as regras que o fazem avançar, de forma determinística e sem nenhuma dependência de tela, som ou dispositivo de entrada.
+_Avoid_: lógica, engine do jogo
+
+**Apresentação** (Presentation):
+Tudo que mostra a Simulação ao jogador (gráficos, animação, música, efeitos sonoros) sem alterar o estado dela.
+_Avoid_: view, front
+
+**Comando** (Command):
+Uma ação do jogador já abstraída do dispositivo, como "mover para a esquerda" ou "girar no sentido horário". É a única forma de a entrada chegar à Simulação.
+_Avoid_: input, tecla, botão
+
+**Seed**:
+O valor inicial que determina toda a sequência de peças de uma partida, de modo que a mesma seed com os mesmos Comandos reproduz a mesma partida.
+_Avoid_: semente aleatória
+
+**Peça** (Piece):
+Uma das sete formas de quatro blocos que caem no Tabuleiro, identificadas pelas letras I, O, T, S, Z, J e L.
+_Avoid_: Tetrimino, tetromino, bloco (bloco é cada quadrado de uma Peça)
+
+**Tabuleiro** (Board):
+A grade onde as Peças caem e as linhas são limpas.
+_Avoid_: matrix, playfield, poço
+
+**Lixo** (Garbage):
+Linhas incompletas que sobem no Tabuleiro de um jogador como penalidade gerada pelo oponente no modo versus.
+_Avoid_: ataque, penalidade
+
+## Modos
+
+**Maratona** (Marathon):
+Modo com níveis que aceleram, com um último nível definido.
+
+**Sprint**:
+Modo em que o jogador limpa um número fixo de linhas no menor tempo.
+
+**Ultra**:
+Modo em que o jogador faz a maior pontuação possível num tempo fixo.
+
+**Infinito** (Infinity):
+Modo zen, sem *game over* nem limite.
+_Avoid_: zen, endless

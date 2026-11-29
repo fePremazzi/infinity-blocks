@@ -1,0 +1,48 @@
+# Mapa: Infinity Blocks
+
+Labels: wayfinder:map
+
+## Destination
+
+Um **documento de design e uma especificação técnica completos** do Infinity Blocks. Ficam definidos: regras, modos, controles, arquitetura pronta para online, direção de arte (com paleta e um sprite-protótipo no Aseprite), layout das telas e a seleção de música e SFX do Epidemic Sound. Com isso, a implementação começa sem nenhuma decisão pendente.
+
+## Notes
+
+- **Domínio:** jogo original do gênero *falling-block puzzle*, para PC Desktop. Nunca usar a marca, a música (Korobeiniki) ou o visual do Tetris. As mecânicas do gênero podem ser usadas livremente. Vocabulário em [GLOSSARY.md](../../GLOSSARY.md).
+- **Stack:** Godot 4.4.1 (`C:\src\Godot\Godot_v4.4.1-stable_mono_win64`) com **GDScript**. O MCP `godot` está configurado em `C:\src\Godot\.mcp.json`.
+- **Ferramentas:** a arte é feita no **Aseprite** (MCP `aseprite`; skills `pixel-plugin:*`). A música e os SFX vêm do **Epidemic Sound** (MCP `epidemic-sound`).
+- **Skills por tipo de ticket:** grilling usa `mattpocock-skills:grilling` e `mattpocock-skills:domain-modeling`. Prototype usa `mattpocock-skills:prototype` e, para arte, `pixel-plugin:pixel-art-professional`. Research usa `mattpocock-skills:research`.
+- **Tracker:** markdown local em `.scratch/infinity-blocks/`, com commit no repositório https://github.com/fePremazzi/infinity-blocks. Os branches de pesquisa `research/<nome>` são descartáveis e não são mergeados.
+- **Premissas fixadas no charting (2026-11-29):**
+  - Regras no **padrão moderno**: hold, ghost, preview, 7-bag, rotação com kicks, lock delay, hard/soft drop, T-spin, combos.
+  - Modos da v1: **Maratona, Sprint (40 linhas), Ultra (2 min) e Infinito**.
+  - O mouse navega os menus e os botões de UI. O gameplay é no teclado ou no controle de Xbox.
+  - Remapeamento completo de teclado e controle. Os ícones de botão trocam conforme o último dispositivo usado. DAS/ARR são configuráveis.
+  - Resolução interna de **640×360**, com escala inteira.
+  - Meta de **60 fps** (mínimo de 30). A Simulação roda num passo fixo de **60 ticks/s**.
+  - **Arquitetura pronta para online:** Simulação determinística e separada da Apresentação. A entrada chega como Comandos e a sequência de peças vem de uma Seed. A Simulação já nasce com uma fila de Lixo, pensando no versus 1v1.
+  - Persistência local: recordes por modo (top 10), configurações e estatísticas.
+  - Idiomas: PT-BR e inglês, com a estrutura de tradução do Godot.
+  - Distribuição: executável **Windows** e página no **itch.io**.
+  - Acessibilidade: modo daltônico (padrões nas Peças), tremor de tela e flashes desligáveis, volumes separados.
+
+## Decisions so far
+
+<!-- uma linha por ticket fechado -->
+
+## Not yet specified
+
+- **Fluxo de telas e menus:** quais telas existem (splash, título, seleção de modo, opções, recordes, pausa, game over, resultados), como se navega entre elas e quais itens a tela de opções tem. Depende da direção de arte e das regras finais.
+- **Mapeamento padrão de controles:** os binds de teclado e de controle de Xbox. Depende das regras finais (quais Comandos existem).
+- **"Juice" e feedback visual:** animações de limpar linha, partículas, tremor de tela, a celebração de 4 linhas e T-spin. Depende da direção de arte e da direção sonora.
+- **Fonte pixel e tipografia:** escolher ou criar a fonte, e garantir que ela tenha os acentos do PT-BR.
+- **Formato dos dados salvos:** o esquema dos recordes e das configurações e onde eles ficam no disco (`user://`).
+- **Pipeline de assets:** a organização de pastas no Aseprite, a exportação para spritesheets e a importação no Godot (filtro *nearest*, sem mipmaps).
+- **Montagem da especificação final:** consolidar as decisões num GDD com a especificação técnica, que é o artefato de destino.
+
+## Out of scope
+
+- Implementação completa do jogo. Começa depois de este mapa chegar ao destino.
+- Camada de rede, servidor, lobby, matchmaking e ranking online. A arquitetura só fica preparada para isso.
+- Formatos multiplayer além do versus 1v1 (battle royale, cooperativo).
+- Steam e Steamworks (conquistas, nuvem), além de outras plataformas que não sejam Windows desktop.
