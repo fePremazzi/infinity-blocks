@@ -13,5 +13,6 @@ Qual é a arquitetura de módulos do Infinity Blocks? Partindo de [Arquitetura d
 - a estrutura de pastas do projeto Godot
 - onde ficam os "ganchos" para o online futuro (fila de Lixo e replays)
 - a estratégia de testes automatizados da Simulação
+- se trocamos o editor mono pelo editor Godot 4.4.1 padrão, como recomendou [Exportação Windows e publicação no itch.io](06-distribuicao-itch-io.md)
 
 Avaliar se cabe um ADR.
