@@ -10,7 +10,7 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 
 - **Domínio:** jogo original do gênero *falling-block puzzle*, para PC Desktop. Nunca usar a marca, a música (Korobeiniki) ou o visual do Tetris. As mecânicas do gênero podem ser usadas livremente. Vocabulário em [GLOSSARY.md](../../GLOSSARY.md).
 - **Stack:** Godot 4.4.1 (`C:\src\Godot\Godot_v4.4.1-stable_mono_win64`) com **GDScript**. O MCP `godot` está configurado em `C:\src\Godot\.mcp.json`.
-- **Ferramentas:** a arte é feita no **Aseprite** (MCP `aseprite`; skills `pixel-plugin:*`). A música e os SFX vêm do **Epidemic Sound** (MCP `epidemic-sound`).
+- **Ferramentas:** a arte é feita no **Aseprite** (MCP `aseprite`; skills `pixel-plugin:*`). A música e os SFX viriam do **Epidemic Sound** (MCP `epidemic-sound`), mas os planos padrão dele não cobrem áudio dentro de jogos. A fonte será decidida em [Fonte e licença do áudio dentro do jogo](issues/12-fonte-do-audio-do-jogo.md).
 - **Skills por tipo de ticket:** grilling usa `mattpocock-skills:grilling` e `mattpocock-skills:domain-modeling`. Prototype usa `mattpocock-skills:prototype` e, para arte, `pixel-plugin:pixel-art-professional`. Research usa `mattpocock-skills:research`.
 - **Tracker:** markdown local em `.scratch/infinity-blocks/`, com commit no repositório https://github.com/fePremazzi/infinity-blocks. Os branches de pesquisa `research/<nome>` são descartáveis e não são mergeados.
 - **Premissas fixadas no charting (2026-11-29):**
@@ -34,6 +34,7 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 - [Referências de ambientação, telas e sonorização](issues/02-referencias-de-ambientacao.md): tema muda por marcos de progresso; Tabuleiro centralizado de 160×320 com células de 16 px; 17 eventos de SFX; temas candidatos cosmos ou fractal
 - [Exportação Windows e publicação no itch.io com Godot 4.4.1](issues/06-distribuicao-itch-io.md): trocar para o editor e templates padrão; PCK separado; rcedit para o ícone; lançar sem assinatura; butler + GitHub Actions
 - [Arquitetura determinística no Godot 4.4 pronta para versus online](issues/04-arquitetura-deterministica-godot.md): Simulação `RefCounted` com `step(comandos)` por tick; estado só em int; PRNG próprio; replay por Seed + Comandos; versus com Tabuleiros independentes trocando Lixo
+- [Licença do Epidemic Sound para jogo distribuído e capacidades do MCP](issues/03-licenca-epidemic-sound.md): planos padrão **não** cobrem áudio em jogos; só Business Plus ou Enterprise negociados. O MCP busca, edita loops e baixa MP3 ou WAV
 
 ## Not yet specified
 
