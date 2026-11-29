@@ -30,6 +30,7 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 
 <!-- uma linha por ticket fechado -->
 
+- [Regras e mecânicas do gênero no padrão moderno](issues/01-regras-do-genero.md): Tabuleiro 10×40, kicks completos, 7-bag, lock delay de 0,5 s com 15 resets, curva de gravidade, pontuação e tabela de Lixo; 3 pontos não confirmados
 - [Referências de ambientação, telas e sonorização](issues/02-referencias-de-ambientacao.md): tema muda por marcos de progresso; Tabuleiro centralizado de 160×320 com células de 16 px; 17 eventos de SFX; temas candidatos cosmos ou fractal
 
 ## Not yet specified
