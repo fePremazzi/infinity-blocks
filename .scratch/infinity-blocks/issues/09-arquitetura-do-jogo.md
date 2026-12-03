@@ -1,7 +1,7 @@
 # Arquitetura do jogo: Simulação, Apresentação e Comandos
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 04
 
 ## Question
