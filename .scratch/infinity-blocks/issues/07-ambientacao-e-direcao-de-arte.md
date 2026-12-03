@@ -1,7 +1,7 @@
 # Ambientação e direção de arte
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 02, 05
 
 ## Question
