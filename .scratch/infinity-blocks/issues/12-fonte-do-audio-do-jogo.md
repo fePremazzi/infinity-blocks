@@ -27,3 +27,5 @@ Decidido com o humano em 2026-12-03.
 - **Licenças:** o `CREDITS.md` no repositório tem uma linha por asset de terceiros (nome, autor, URL, licença e onde é usado). Nenhum asset entra no projeto sem a sua linha. Os créditos exigidos aparecem numa tela de créditos no jogo e na página do itch.io.
 - **IA generativa:** **não** é usada para áudio. Geradores procedurais clássicos (jsfxr, ChipTone) são permitidos.
 - **Formatos:** música em **OGG Vorbis**, com pontos de loop, e SFX em **WAV**. Os originais em alta qualidade ficam em `/audio-src`, fora de `res://`.
+
+**Adendo do humano (2026-12-03):** por enquanto, **prioridade para as fontes gratuitas**: CC0 e CC-BY (OpenGameArt, alkakrab Free, HydroGene/Abstraction CC0, Kenney) e jsfxr. **Sem gastar dinheiro neste momento.** Packs pagos (Joel Steudler, Rodrigo Flores) ficam como upgrade futuro opcional. As regras de licença continuam valendo: cláusula para jogos comerciais, `CREDITS.md` e sem IA.
