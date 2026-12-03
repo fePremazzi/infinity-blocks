@@ -9,7 +9,7 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 ## Notes
 
 - **Domínio:** jogo original do gênero *falling-block puzzle*, para PC Desktop. Nunca usar a marca, a música (Korobeiniki) ou o visual do Tetris. As mecânicas do gênero podem ser usadas livremente. Vocabulário em [GLOSSARY.md](../../GLOSSARY.md).
-- **Stack:** Godot 4.4.1 (`C:\src\Godot\Godot_v4.4.1-stable_mono_win64`) com **GDScript**. O MCP `godot` está configurado em `C:\src\Godot\.mcp.json`.
+- **Stack:** Godot 4.4.1 **padrão, sem mono**, conforme decidido na Arquitetura do jogo (o mono em `C:srcGodotGodot_v4.4.1-stable_mono_win64` é provisório), com **GDScript**. O MCP `godot` está configurado em `C:\src\Godot\.mcp.json`.
 - **Ferramentas:** a arte é feita no **Aseprite** (MCP `aseprite`; skills `pixel-plugin:*`). A música e os SFX viriam do **Epidemic Sound** (MCP `epidemic-sound`), mas os planos padrão dele não cobrem áudio dentro de jogos. A fonte será decidida em [Fonte e licença do áudio dentro do jogo](issues/12-fonte-do-audio-do-jogo.md).
 - **Skills por tipo de ticket:** grilling usa `mattpocock-skills:grilling` e `mattpocock-skills:domain-modeling`. Prototype usa `mattpocock-skills:prototype` e, para arte, `pixel-plugin:pixel-art-professional`. Research usa `mattpocock-skills:research`.
 - **Tracker:** markdown local em `.scratch/infinity-blocks/`, com commit no repositório https://github.com/fePremazzi/infinity-blocks. Os branches de pesquisa `research/<nome>` são descartáveis e não são mergeados.
