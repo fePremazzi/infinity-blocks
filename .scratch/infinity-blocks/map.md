@@ -37,11 +37,11 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 - [Licença do Epidemic Sound para jogo distribuído e capacidades do MCP](issues/03-licenca-epidemic-sound.md): planos padrão **não** cobrem áudio em jogos; só Business Plus ou Enterprise negociados. O MCP busca, edita loops e baixa MP3 ou WAV
 - [Verificar Aseprite e o MCP de pixel art](issues/05-verificar-aseprite-mcp.md): Aseprite 1.3.18.6 (Steam) funciona pelo MCP `aseprite`; usar caminhos com `/` no `save_as`
 - [Ambientação e direção de arte](issues/07-ambientacao-e-direcao-de-arte.md): cosmos com toques fractais; 5 Regiões + Deriva; Endesga 32; bloco gema de 16 px com cores fixas por Peça; interface em vitral/cristal; logo com ∞ de blocos
+- [Regras finais e parâmetros dos modos](issues/08-regras-finais-e-modos.md): padrão do gênero sem variações; lock delay 30 ticks/15 resets; sem 180° na v1; ARE 6 e atraso de limpeza 20 ticks; Maratona 15 níveis, Sprint 40L, Ultra 2:00, Infinito sem game over; Lixo padrão + combo PPT2
 
 ## Not yet specified
 
 - **Fluxo de telas e menus:** quais telas existem (splash, título, seleção de modo, opções, recordes, pausa, game over, resultados), como se navega entre elas e quais itens a tela de opções tem. Depende da direção de arte e das regras finais.
-- **Mapeamento padrão de controles:** os binds de teclado e de controle de Xbox. Depende das regras finais (quais Comandos existem).
 - **"Juice" e feedback visual:** animações de limpar linha, partículas, tremor de tela, a celebração de 4 linhas e T-spin. Depende da direção de arte e da direção sonora.
 - **Fonte pixel e tipografia:** escolher ou criar a fonte, e garantir que ela tenha os acentos do PT-BR.
 - **Formato dos dados salvos:** o esquema dos recordes e das configurações e onde eles ficam no disco (`user://`).
