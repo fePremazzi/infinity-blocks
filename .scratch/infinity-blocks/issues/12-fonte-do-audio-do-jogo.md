@@ -1,7 +1,7 @@
 # Fonte e licença do áudio dentro do jogo
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 03
 
 ## Question
