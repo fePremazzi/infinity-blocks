@@ -1,7 +1,7 @@
 # Layout da tela de jogo em pixel art
 
 Type: prototype
-Status: open
+Status: claimed
 Blocked by: 05, 07, 08
 
 ## Question
