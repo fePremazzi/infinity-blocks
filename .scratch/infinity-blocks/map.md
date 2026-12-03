@@ -38,6 +38,7 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 - [Verificar Aseprite e o MCP de pixel art](issues/05-verificar-aseprite-mcp.md): Aseprite 1.3.18.6 (Steam) funciona pelo MCP `aseprite`; usar caminhos com `/` no `save_as`
 - [Ambientação e direção de arte](issues/07-ambientacao-e-direcao-de-arte.md): cosmos com toques fractais; 5 Regiões + Deriva; Endesga 32; bloco gema de 16 px com cores fixas por Peça; interface em vitral/cristal; logo com ∞ de blocos
 - [Regras finais e parâmetros dos modos](issues/08-regras-finais-e-modos.md): padrão do gênero sem variações; lock delay 30 ticks/15 resets; sem 180° na v1; ARE 6 e atraso de limpeza 20 ticks; Maratona 15 níveis, Sprint 40L, Ultra 2:00, Infinito sem game over; Lixo padrão + combo PPT2
+- [Arquitetura do jogo: Simulação, Apresentação e Comandos](issues/09-arquitetura-do-jogo.md): Simulação `RefCounted` com `step(held_mask)` e eventos via Driver; DAS/ARR na Simulação; xoshiro128** com fluxos separados; 5 autoloads; gdUnit4; Godot padrão sem mono; ADR 0001
 
 ## Not yet specified
 
@@ -54,4 +55,5 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 - Implementação completa do jogo. Começa depois de este mapa chegar ao destino.
 - Camada de rede, servidor, lobby, matchmaking e ranking online. A arquitetura só fica preparada para isso.
 - Formatos multiplayer além do versus 1v1 (battle royale, cooperativo).
+- Tela de visualização de Replay. Os Replays de recorde são gravados, mas assistir a eles fica para depois da v1 (decidido em [Arquitetura do jogo](issues/09-arquitetura-do-jogo.md)).
 - Steam e Steamworks (conquistas, nuvem), além de outras plataformas que não sejam Windows desktop.

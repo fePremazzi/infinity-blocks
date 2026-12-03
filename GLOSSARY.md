@@ -40,6 +40,10 @@ _Avoid_: ataque, penalidade
 Um dos cenários do cosmos (fundo, paleta do fundo e música) em que a partida acontece; a Região muda em marcos de progresso, nunca as cores das Peças.
 _Avoid_: tema, skin, fase, mundo
 
+**Replay**:
+O registro de uma partida (Seed, versão das regras, configuração da partida e Comandos por tick) que basta para reproduzi-la exatamente.
+_Avoid_: gravação, vídeo
+
 ## Modos
 
 **Maratona** (Marathon):
