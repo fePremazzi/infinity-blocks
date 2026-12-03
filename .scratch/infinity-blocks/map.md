@@ -36,6 +36,7 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 - [Arquitetura determinística no Godot 4.4 pronta para versus online](issues/04-arquitetura-deterministica-godot.md): Simulação `RefCounted` com `step(comandos)` por tick; estado só em int; PRNG próprio; replay por Seed + Comandos; versus com Tabuleiros independentes trocando Lixo
 - [Licença do Epidemic Sound para jogo distribuído e capacidades do MCP](issues/03-licenca-epidemic-sound.md): planos padrão **não** cobrem áudio em jogos; só Business Plus ou Enterprise negociados. O MCP busca, edita loops e baixa MP3 ou WAV
 - [Verificar Aseprite e o MCP de pixel art](issues/05-verificar-aseprite-mcp.md): Aseprite 1.3.18.6 (Steam) funciona pelo MCP `aseprite`; usar caminhos com `/` no `save_as`
+- [Ambientação e direção de arte](issues/07-ambientacao-e-direcao-de-arte.md): cosmos com toques fractais; 5 Regiões + Deriva; Endesga 32; bloco gema de 16 px com cores fixas por Peça; interface em vitral/cristal; logo com ∞ de blocos
 
 ## Not yet specified
 

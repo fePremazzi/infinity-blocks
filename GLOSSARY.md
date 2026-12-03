@@ -36,6 +36,10 @@ _Avoid_: matrix, playfield, poço
 Linhas incompletas que sobem no Tabuleiro de um jogador como penalidade gerada pelo oponente no modo versus.
 _Avoid_: ataque, penalidade
 
+**Região** (Region):
+Um dos cenários do cosmos (fundo, paleta do fundo e música) em que a partida acontece; a Região muda em marcos de progresso, nunca as cores das Peças.
+_Avoid_: tema, skin, fase, mundo
+
 ## Modos
 
 **Maratona** (Marathon):
