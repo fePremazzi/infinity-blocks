@@ -10,7 +10,7 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 
 - **Domínio:** jogo original do gênero *falling-block puzzle*, para PC Desktop. Nunca usar a marca, a música (Korobeiniki) ou o visual do Tetris. As mecânicas do gênero podem ser usadas livremente. Vocabulário em [GLOSSARY.md](../../GLOSSARY.md).
 - **Stack:** Godot 4.4.1 **padrão, sem mono**, conforme decidido na Arquitetura do jogo (o mono em `C:/src/Godot/Godot_v4.4.1-stable_mono_win64` é provisório), com **GDScript**. O MCP `godot` está configurado em `C:\src\Godot\.mcp.json`.
-- **Ferramentas:** a arte é feita no **Aseprite** (MCP `aseprite`; skills `pixel-plugin:*`). A música e os SFX viriam do **Epidemic Sound** (MCP `epidemic-sound`), mas os planos padrão dele não cobrem áudio dentro de jogos. A fonte será decidida em [Fonte e licença do áudio dentro do jogo](issues/12-fonte-do-audio-do-jogo.md).
+- **Ferramentas:** a arte é feita no **Aseprite** (MCP `aseprite`; skills `pixel-plugin:*`). O áudio do build vem de packs royalty-free de compra única, Kenney CC0 e jsfxr/ChipTone, conforme [Fonte e licença do áudio dentro do jogo](issues/12-fonte-do-audio-do-jogo.md). O **Epidemic Sound** (MCP `epidemic-sound`) fica só para trailers e devlogs e como busca de referência de estilo.
 - **Skills por tipo de ticket:** grilling usa `mattpocock-skills:grilling` e `mattpocock-skills:domain-modeling`. Prototype usa `mattpocock-skills:prototype` e, para arte, `pixel-plugin:pixel-art-professional`. Research usa `mattpocock-skills:research`.
 - **Tracker:** markdown local em `.scratch/infinity-blocks/`, com commit no repositório https://github.com/fePremazzi/infinity-blocks. Os branches de pesquisa `research/<nome>` são descartáveis e não são mergeados.
 - **Premissas fixadas no charting (2026-11-29):**
@@ -40,6 +40,7 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 - [Regras finais e parâmetros dos modos](issues/08-regras-finais-e-modos.md): padrão do gênero sem variações; lock delay 30 ticks/15 resets; sem 180° na v1; ARE 6 e atraso de limpeza 20 ticks; Maratona 15 níveis, Sprint 40L, Ultra 2:00, Infinito sem game over; Lixo padrão + combo PPT2
 - [Arquitetura do jogo: Simulação, Apresentação e Comandos](issues/09-arquitetura-do-jogo.md): Simulação `RefCounted` com `step(held_mask)` e eventos via Driver; DAS/ARR na Simulação; xoshiro128** com fluxos separados; 5 autoloads; gdUnit4; Godot padrão sem mono; ADR 0001
 - [Layout da tela de jogo em pixel art](issues/10-layout-da-tela-de-jogo.md): variante A (Tabuleiro centrado, hold e números à esquerda, próximas à direita com a 1ª em 16 px); T mais roxo, J mais claro; moldura de 16 px no Tabuleiro
+- [Fonte e licença do áudio dentro do jogo](issues/12-fonte-do-audio-do-jogo.md): música de packs royalty-free de compra única; SFX Kenney CC0 + jsfxr; Epidemic só para vídeos e referência; sem IA; `CREDITS.md` obrigatório
 
 ## Not yet specified
 
