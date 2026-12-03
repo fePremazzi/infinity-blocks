@@ -39,6 +39,7 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 - [Ambientação e direção de arte](issues/07-ambientacao-e-direcao-de-arte.md): cosmos com toques fractais; 5 Regiões + Deriva; Endesga 32; bloco gema de 16 px com cores fixas por Peça; interface em vitral/cristal; logo com ∞ de blocos
 - [Regras finais e parâmetros dos modos](issues/08-regras-finais-e-modos.md): padrão do gênero sem variações; lock delay 30 ticks/15 resets; sem 180° na v1; ARE 6 e atraso de limpeza 20 ticks; Maratona 15 níveis, Sprint 40L, Ultra 2:00, Infinito sem game over; Lixo padrão + combo PPT2
 - [Arquitetura do jogo: Simulação, Apresentação e Comandos](issues/09-arquitetura-do-jogo.md): Simulação `RefCounted` com `step(held_mask)` e eventos via Driver; DAS/ARR na Simulação; xoshiro128** com fluxos separados; 5 autoloads; gdUnit4; Godot padrão sem mono; ADR 0001
+- [Layout da tela de jogo em pixel art](issues/10-layout-da-tela-de-jogo.md): variante A (Tabuleiro centrado, hold e números à esquerda, próximas à direita com a 1ª em 16 px); T mais roxo, J mais claro; moldura de 16 px no Tabuleiro
 
 ## Not yet specified
 
