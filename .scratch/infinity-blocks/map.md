@@ -41,6 +41,7 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 - [Arquitetura do jogo: Simulação, Apresentação e Comandos](issues/09-arquitetura-do-jogo.md): Simulação `RefCounted` com `step(held_mask)` e eventos via Driver; DAS/ARR na Simulação; xoshiro128** com fluxos separados; 5 autoloads; gdUnit4; Godot padrão sem mono; ADR 0001
 - [Layout da tela de jogo em pixel art](issues/10-layout-da-tela-de-jogo.md): variante A (Tabuleiro centrado, hold e números à esquerda, próximas à direita com a 1ª em 16 px); T mais roxo, J mais claro; moldura de 16 px no Tabuleiro
 - [Fonte e licença do áudio dentro do jogo](issues/12-fonte-do-audio-do-jogo.md): música de packs royalty-free de compra única; SFX Kenney CC0 + jsfxr; Epidemic só para vídeos e referência; sem IA; `CREDITS.md` obrigatório
+- [Catálogo de packs de música royalty-free licenciados para jogos](issues/14-catalogo-de-musica-royalty-free.md): Joel Steudler (licença perpétua, sem crédito) e Rodrigo Flores (CC BY, stems e versões sem bateria) no topo; rota gratuita com alkakrab e OpenGameArt CC0; SFX Kenney
 
 ## Not yet specified
 
