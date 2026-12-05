@@ -20,6 +20,10 @@ _Avoid_: view, front
 Uma ação do jogador já abstraída do dispositivo, como "mover para a esquerda" ou "girar no sentido horário". É a única forma de a entrada chegar à Simulação.
 _Avoid_: input, tecla, botão
 
+**Ação de interface** (UI action):
+Uma ação do jogador que não chega à Simulação nem entra no Replay, como pausar, reiniciar a partida ou navegar nos menus.
+_Avoid_: Comando (Comando é só o que a Simulação recebe)
+
 **Seed**:
 O valor inicial que determina toda a sequência de peças de uma partida, de modo que a mesma seed com os mesmos Comandos reproduz a mesma partida.
 _Avoid_: semente aleatória
