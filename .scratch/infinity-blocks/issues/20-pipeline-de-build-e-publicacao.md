@@ -1,7 +1,7 @@
 # Pipeline de build e publicação
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 06, 12, 17
 
 ## Question
