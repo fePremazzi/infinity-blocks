@@ -21,3 +21,7 @@ static func v1() -> Rules:
 @export var b2b_num: int
 @export var b2b_den: int
 @export var combo_points: int
+
+## Gravidade em 1/65536 de linha por tick, índice = nível - 1. Vem de
+## (0,8 - (n-1)*0,007)^(n-1) s por linha, arredondada para cima e com teto de 20G.
+@export var gravity: PackedInt32Array
