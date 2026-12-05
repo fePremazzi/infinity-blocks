@@ -28,3 +28,5 @@ static func v1() -> Rules:
 
 ## Tempos fixos, em ticks.
 @export var are: int
+@export var lock_delay: int
+@export var lock_resets: int

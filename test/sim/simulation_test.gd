@@ -197,3 +197,74 @@ func test_instant_soft_drop_reaches_the_floor_in_one_tick_without_locking() -> v
 	sim.step(Commands.SOFT)
 	assert_int(sim.active_piece().y).is_equal(-2)
 	assert_int(sim.score()).is_equal(19)
+
+
+## Lock delay de 30 ticks com 15 resets. Para chegar logo ao chão, usa soft drop instantâneo.
+## O tick em que a Peça encosta já conta como o 1º dos 30.
+func _instant_soft() -> MatchConfig:
+	var config := MatchConfig.new()
+	config.soft_drop_factor = 0
+	return config
+
+
+func _tap(sim: Simulation, mask: int) -> void:
+	sim.step(mask)
+	sim.step(0)
+
+
+func test_grounded_piece_locks_after_thirty_ticks() -> void:
+	var sim := _sim(_instant_soft())
+	sim.step(0)
+	sim.step(Commands.SOFT)
+	_steps(sim, 28)
+	assert_object(sim.active_piece()).is_not_null()
+	var events := sim.step(0)
+	assert_array(_types(events)).contains([SimEvent.LOCKED])
+	assert_object(sim.active_piece()).is_null()
+
+
+func test_moving_on_the_ground_restarts_the_lock_timer() -> void:
+	var sim := _sim(_instant_soft())
+	sim.step(0)
+	sim.step(Commands.SOFT)
+	_steps(sim, 20)
+	sim.step(Commands.LEFT)
+	_steps(sim, 28)
+	assert_object(sim.active_piece()).is_not_null()
+	sim.step(0)
+	assert_object(sim.active_piece()).is_null()
+
+
+func test_fifteenth_reset_locks_the_grounded_piece() -> void:
+	var sim := _sim(_instant_soft())
+	sim.step(0)
+	sim.step(Commands.SOFT)
+	for i in 14:
+		_tap(sim, Commands.LEFT if i % 2 == 0 else Commands.RIGHT)
+	assert_object(sim.active_piece()).is_not_null()
+	sim.step(Commands.LEFT)
+	assert_object(sim.active_piece()).is_null()
+
+
+# I no canto esquerdo; o L pousa em cima dele, gasta 14 resets e cai da borda para o chão.
+# Ao alcançar uma linha mais baixa, os 15 resets voltam.
+func test_reaching_a_lower_row_recharges_resets() -> void:
+	var sim := _sim(_instant_soft())
+	sim.step(0)
+	for i in 3:
+		_tap(sim, Commands.LEFT)
+	sim.step(Commands.HARD)
+	_steps(sim, 6)
+	assert_int(sim.active_piece().kind).is_equal(Piece.Kind.L)
+	sim.step(Commands.SOFT)
+	assert_int(sim.active_piece().y).is_equal(0)
+	for i in 14:
+		_tap(sim, Commands.LEFT if i % 2 == 0 else Commands.RIGHT)
+	sim.step(Commands.RIGHT | Commands.SOFT)
+	sim.step(0)
+	assert_int(sim.active_piece().y).is_equal(-1)
+	for i in 14:
+		_tap(sim, Commands.RIGHT if i % 2 == 0 else Commands.LEFT)
+	assert_object(sim.active_piece()).is_not_null()
+	sim.step(Commands.RIGHT)
+	assert_object(sim.active_piece()).is_null()

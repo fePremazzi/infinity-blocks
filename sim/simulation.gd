@@ -28,6 +28,12 @@ var _shift_ticks := 0
 ## Para o T-spin: a última ação bem-sucedida foi uma rotação, e com qual kick.
 var _last_was_rotation := false
 var _last_kick := -1
+## Lock delay: ticks no chão, resets que restam, se já encostou desde a última recarga,
+## e a linha mais baixa alcançada pela Peça (recarrega os resets ao superá-la).
+var _lock_ticks := 0
+var _resets_left := 0
+var _touched := false
+var _lowest_row := 0
 
 
 func _init(seed_value: int, rules: Rules, config: MatchConfig) -> void:
@@ -59,6 +65,7 @@ func step(held_mask: int) -> Array[SimEvent]:
 		_rotate(Srs.CCW, events)
 	_apply_shift(fresh_shift)
 	_apply_gravity(held_mask & Commands.SOFT != 0)
+	_update_lock(events)
 	return events
 
 
@@ -90,6 +97,7 @@ func _apply_gravity(soft: bool) -> void:
 			return
 		_active = below
 		_last_was_rotation = false
+		_check_lowest()
 		_fall -= ONE_ROW
 		if soft:
 			_score += 1
@@ -100,6 +108,7 @@ func _rotate(direction: int, events: Array[SimEvent]) -> void:
 	if result.kick_index < 0:
 		return
 	_active = result.piece
+	_consume_reset()
 	_last_was_rotation = true
 	_last_kick = result.kick_index
 	events.append(SimEvent.new(SimEvent.ROTATED, {"kick": result.kick_index}))
@@ -149,8 +158,41 @@ func _try_move(dx: int) -> bool:
 	if not _board.fits(moved):
 		return false
 	_active = moved
+	_consume_reset()
 	_last_was_rotation = false
 	return true
+
+
+func _bottom_row(piece: ActivePiece) -> int:
+	var low := Board.HEIGHT
+	for c in piece.cells():
+		low = mini(low, c.y)
+	return low
+
+
+func _check_lowest() -> void:
+	var row := _bottom_row(_active)
+	if row < _lowest_row:
+		_lowest_row = row
+		_resets_left = _rules.lock_resets
+		_lock_ticks = 0
+		_touched = false
+
+
+## Um movimento ou rotação depois de encostar reinicia o lock delay, enquanto houver resets.
+func _consume_reset() -> void:
+	if _touched and _resets_left > 0:
+		_resets_left -= 1
+		_lock_ticks = 0
+
+
+func _update_lock(events: Array[SimEvent]) -> void:
+	if _board.fits(_active.moved(0, -1)):
+		return
+	_touched = true
+	_lock_ticks += 1
+	if _resets_left == 0 or _lock_ticks >= _rules.lock_delay:
+		_lock(events)
 
 
 func _hard_drop(events: Array[SimEvent]) -> void:
@@ -186,4 +228,10 @@ func _spawn(kind: int, events: Array[SimEvent]) -> void:
 		piece = below
 	_active = piece
 	_fall = 0
+	_lock_ticks = 0
+	_resets_left = _rules.lock_resets
+	_touched = false
+	_lowest_row = _bottom_row(piece)
+	_last_was_rotation = false
+	_last_kick = -1
 	events.append(SimEvent.new(SimEvent.PIECE_SPAWNED, {"kind": kind}))
