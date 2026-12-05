@@ -41,6 +41,8 @@ var _lines := 0
 var _b2b := false
 var _combo := Scoring.NO_COMBO
 var _topped_out := false
+var _finished := false
+var _tick := 0
 
 
 func _init(seed_value: int, rules: Rules, config: MatchConfig) -> void:
@@ -55,8 +57,9 @@ func step(held_mask: int) -> Array[SimEvent]:
 	var events: Array[SimEvent] = []
 	var pressed := held_mask & ~_prev_mask
 	_prev_mask = held_mask
-	if _topped_out:
+	if _topped_out or _finished:
 		return events
+	_tick += 1
 	var fresh_shift := _update_shift(held_mask, pressed)
 	if _active == null:
 		if _spawn_wait > 0:
@@ -96,6 +99,16 @@ func level() -> int:
 
 func is_topped_out() -> bool:
 	return _topped_out
+
+
+## A Partida terminou pela regra do modo (por exemplo, vitória na Maratona).
+func is_finished() -> bool:
+	return _finished
+
+
+## Ticks jogados desde o início (o primeiro step é o tick 1).
+func tick() -> int:
+	return _tick
 
 
 func score() -> int:
@@ -280,6 +293,10 @@ func _lock(events: Array[SimEvent]) -> void:
 	if cleared > 0:
 		_spawn_wait += _rules.line_clear_delay
 		_lines += cleared
+		if Modes.is_finished(_config, _rules, _lines):
+			_finished = true
+			events.append(SimEvent.new(SimEvent.MODE_FINISHED, {"won": true}))
+			return
 		var new_level := _config.start_level + _lines / _rules.lines_per_level
 		if new_level > _level:
 			_level = new_level

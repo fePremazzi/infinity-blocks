@@ -21,3 +21,4 @@ lock_delay = 30
 lock_resets = 15
 line_clear_delay = 20
 lines_per_level = 10
+marathon_last_level = 15

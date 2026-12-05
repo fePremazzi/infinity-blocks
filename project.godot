@@ -15,6 +15,11 @@ config/version="0.0.0"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Infinity Blocks"
+run/main_scene="res://game/marathon_screen.tscn"
+
+[autoload]
+
+InputDevices="*res://autoload/input_devices.gd"
 
 [display]
 
