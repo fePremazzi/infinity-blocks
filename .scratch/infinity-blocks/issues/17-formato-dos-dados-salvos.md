@@ -1,7 +1,7 @@
 # Formato dos dados salvos
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 09, 13, 16
 
 ## Question
