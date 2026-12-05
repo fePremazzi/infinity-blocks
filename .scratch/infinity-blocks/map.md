@@ -10,7 +10,7 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 
 - **Domínio:** jogo original do gênero *falling-block puzzle*, para PC Desktop. Nunca usar a marca, a música (Korobeiniki) ou o visual do Tetris. As mecânicas do gênero podem ser usadas livremente. Vocabulário em [GLOSSARY.md](../../GLOSSARY.md).
 - **Stack:** Godot 4.4.1 **padrão, sem mono**, conforme decidido na Arquitetura do jogo (o mono em `C:/src/Godot/Godot_v4.4.1-stable_mono_win64` é provisório), com **GDScript**. O MCP `godot` está configurado em `C:\src\Godot\.mcp.json`.
-- **Ferramentas:** a arte é feita no **Aseprite** (MCP `aseprite`; skills `pixel-plugin:*`). O áudio do build vem de packs royalty-free de compra única, Kenney CC0 e jsfxr/ChipTone, conforme [Fonte e licença do áudio dentro do jogo](issues/12-fonte-do-audio-do-jogo.md). O **Epidemic Sound** (MCP `epidemic-sound`) fica só para trailers e devlogs e como busca de referência de estilo.
+- **Ferramentas:** a arte é feita no **Aseprite** (MCP `aseprite`; skills `pixel-plugin:*`). O áudio do build vem, por enquanto, só de fontes gratuitas (CC0/CC-BY), Kenney CC0 e jsfxr/ChipTone, conforme [Fonte e licença do áudio dentro do jogo](issues/12-fonte-do-audio-do-jogo.md). O **Epidemic Sound** (MCP `epidemic-sound`) fica só para trailers e devlogs e como busca de referência de estilo.
 - **Skills por tipo de ticket:** grilling usa `mattpocock-skills:grilling` e `mattpocock-skills:domain-modeling`. Prototype usa `mattpocock-skills:prototype` e, para arte, `pixel-plugin:pixel-art-professional`. Research usa `mattpocock-skills:research`.
 - **Tracker:** markdown local em `.scratch/infinity-blocks/`, com commit no repositório https://github.com/fePremazzi/infinity-blocks. Os branches de pesquisa `research/<nome>` são descartáveis e não são mergeados.
 - **Premissas fixadas no charting (2026-11-29):**
@@ -42,11 +42,11 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 - [Layout da tela de jogo em pixel art](issues/10-layout-da-tela-de-jogo.md): variante A (Tabuleiro centrado, hold e números à esquerda, próximas à direita com a 1ª em 16 px); T mais roxo, J mais claro; moldura de 16 px no Tabuleiro
 - [Fonte e licença do áudio dentro do jogo](issues/12-fonte-do-audio-do-jogo.md): **por enquanto só fontes gratuitas** (CC0/CC-BY), com packs pagos como upgrade futuro; SFX Kenney CC0 + jsfxr; Epidemic só para vídeos e referência; sem IA; `CREDITS.md` obrigatório
 - [Catálogo de packs de música royalty-free licenciados para jogos](issues/14-catalogo-de-musica-royalty-free.md): Joel Steudler (licença perpétua, sem crédito) e Rodrigo Flores (CC BY, stems e versões sem bateria) no topo; rota gratuita com alkakrab e OpenGameArt CC0; SFX Kenney
+- [Direção sonora e seleção de músicas e SFX](issues/11-direcao-sonora-e-selecao-de-audio.md): synth espacial; 7 loops + 4 jingles; crossfade por Região, filtro + batimento no Perigo; pentatônica fixa; oragus (CC BY) como autor principal + CC0, seleção provisória por slot; Kenney + jsfxr; buses Master/Música/SFX
 
 ## Not yet specified
 
 - **Fluxo de telas e menus:** quais telas existem (splash, título, seleção de modo, opções, recordes, pausa, game over, resultados), como se navega entre elas e quais itens a tela de opções tem. Depende da direção de arte e das regras finais.
-- **"Juice" e feedback visual:** animações de limpar linha, partículas, tremor de tela, a celebração de 4 linhas e T-spin. Depende da direção de arte e da direção sonora.
 - **Fonte pixel e tipografia:** escolher ou criar a fonte, e garantir que ela tenha os acentos do PT-BR.
 - **Formato dos dados salvos:** o esquema dos recordes e das configurações e onde eles ficam no disco (`user://`).
 - **Pipeline de assets:** a organização de pastas no Aseprite, a exportação para spritesheets e a importação no Godot (filtro *nearest*, sem mipmaps).

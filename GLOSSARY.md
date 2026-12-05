@@ -40,6 +40,10 @@ _Avoid_: ataque, penalidade
 Um dos cenários do cosmos (fundo, paleta do fundo e música) em que a partida acontece; a Região muda em marcos de progresso, nunca as cores das Peças.
 _Avoid_: tema, skin, fase, mundo
 
+**Perigo** (Danger):
+O estado em que a pilha do Tabuleiro chega perto do topo visível (4 linhas ou menos), sinalizado ao jogador pelo som e pela imagem até a pilha baixar.
+_Avoid_: alerta, pânico
+
 **Replay**:
 O registro de uma partida (Seed, versão das regras, configuração da partida e Comandos por tick) que basta para reproduzi-la exatamente.
 _Avoid_: gravação, vídeo

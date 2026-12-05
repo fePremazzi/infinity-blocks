@@ -29,3 +29,5 @@ Decidido com o humano em 2026-12-03.
 - **Formatos:** música em **OGG Vorbis**, com pontos de loop, e SFX em **WAV**. Os originais em alta qualidade ficam em `/audio-src`, fora de `res://`.
 
 **Adendo do humano (2026-12-03):** por enquanto, **prioridade para as fontes gratuitas**: CC0 e CC-BY (OpenGameArt, alkakrab Free, HydroGene/Abstraction CC0, Kenney) e jsfxr. **Sem gastar dinheiro neste momento.** Packs pagos (Joel Steudler, Rodrigo Flores) ficam como upgrade futuro opcional. As regras de licença continuam valendo: cláusula para jogos comerciais, `CREDITS.md` e sem IA.
+
+**Atualização (2026-12-04):** a afinação dos sons-assinatura passou a ser numa escala pentatônica fixa, sem acompanhar o tom de cada faixa. Ver [Direção sonora e seleção de músicas e SFX](11-direcao-sonora-e-selecao-de-audio.md).
