@@ -10,3 +10,14 @@ extends Resource
 
 static func v1() -> Rules:
 	return load("res://sim/rules/rules_v1.tres")
+
+## Pontuação (multiplicada pelo nível). Índice = linhas limpas.
+@export var score_lines: PackedInt32Array
+@export var score_tspin: PackedInt32Array
+@export var score_tspin_mini: PackedInt32Array
+@export var score_perfect_clear: PackedInt32Array
+@export var score_perfect_clear_b2b_quad: int
+## Back-to-Back como fração inteira: pontos * num / den.
+@export var b2b_num: int
+@export var b2b_den: int
+@export var combo_points: int
