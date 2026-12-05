@@ -28,6 +28,10 @@ _Avoid_: Comando (Comando é só o que a Simulação recebe)
 O valor inicial que determina toda a sequência de peças de uma partida, de modo que a mesma seed com os mesmos Comandos reproduz a mesma partida.
 _Avoid_: semente aleatória
 
+**Partida** (Match):
+Uma jogada de um modo, do "GO" até o fim (top-out, meta cumprida, tempo esgotado ou saída do jogador); reiniciar começa uma Partida nova.
+_Avoid_: jogo, rodada, sessão
+
 **Peça** (Piece):
 Uma das sete formas de quatro blocos que caem no Tabuleiro, identificadas pelas letras I, O, T, S, Z, J e L.
 _Avoid_: Tetrimino, tetromino, bloco (bloco é cada quadrado de uma Peça)
