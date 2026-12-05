@@ -21,6 +21,10 @@ var _score := 0
 var _prev_mask := 0
 ## Ticks que faltam para a próxima Peça nascer (0 = nasce no próximo step).
 var _spawn_wait := 0
+## Direção do deslocamento lateral (-1, 0, 1) e ticks segurando desde o aperto.
+## O DAS continua carregando durante o ARE.
+var _shift_dir := 0
+var _shift_ticks := 0
 
 
 func _init(seed_value: int, rules: Rules, config: MatchConfig) -> void:
@@ -35,6 +39,7 @@ func step(held_mask: int) -> Array[SimEvent]:
 	var events: Array[SimEvent] = []
 	var pressed := held_mask & ~_prev_mask
 	_prev_mask = held_mask
+	var fresh_shift := _update_shift(held_mask, pressed)
 	if _active == null:
 		if _spawn_wait > 0:
 			_spawn_wait -= 1
@@ -45,6 +50,7 @@ func step(held_mask: int) -> Array[SimEvent]:
 	if pressed & Commands.HARD:
 		_hard_drop(events)
 		return events
+	_apply_shift(fresh_shift)
 	_apply_gravity()
 	return events
 
@@ -74,6 +80,53 @@ func _apply_gravity() -> void:
 			return
 		_active = below
 		_fall -= ONE_ROW
+
+
+## Atualiza a direção e o contador do DAS. Devolve true quando a direção acabou de ser apertada.
+func _update_shift(held: int, pressed: int) -> bool:
+	if pressed & Commands.RIGHT:
+		_shift_dir = 1
+	elif pressed & Commands.LEFT:
+		_shift_dir = -1
+	else:
+		var key := Commands.RIGHT if _shift_dir == 1 else Commands.LEFT
+		if _shift_dir == 0 or held & key:
+			if _shift_dir != 0:
+				_shift_ticks += 1
+			return false
+		# Soltou a direção atual: se a outra continua segurada, ela assume como um aperto novo.
+		if held & Commands.LEFT:
+			_shift_dir = -1
+		elif held & Commands.RIGHT:
+			_shift_dir = 1
+		else:
+			_shift_dir = 0
+			return false
+	_shift_ticks = 0
+	return true
+
+
+func _apply_shift(fresh: bool) -> void:
+	if _shift_dir == 0:
+		return
+	if fresh:
+		_try_move(_shift_dir)
+		return
+	if _shift_ticks < _config.das:
+		return
+	if _config.arr == 0:
+		while _try_move(_shift_dir):
+			pass
+	elif (_shift_ticks - _config.das) % _config.arr == 0:
+		_try_move(_shift_dir)
+
+
+func _try_move(dx: int) -> bool:
+	var moved := _active.moved(dx, 0)
+	if not _board.fits(moved):
+		return false
+	_active = moved
+	return true
 
 
 func _hard_drop(events: Array[SimEvent]) -> void:

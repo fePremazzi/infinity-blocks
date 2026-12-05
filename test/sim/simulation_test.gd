@@ -120,3 +120,49 @@ func test_holding_hard_drop_does_not_drop_the_next_piece() -> void:
 	_steps(sim, 10, Commands.HARD)
 	assert_int(sim.active_piece().kind).is_equal(Piece.Kind.L)
 	assert_int(sim.score()).is_equal(2 * 19)
+
+
+# DAS 10, ARR 2: move ao apertar, de novo 10 ticks depois e então a cada 2 ticks.
+func test_holding_left_uses_das_then_arr() -> void:
+	var sim := _sim()
+	sim.step(0)
+	sim.step(Commands.LEFT)
+	assert_int(sim.active_piece().x).is_equal(2)
+	_steps(sim, 9, Commands.LEFT)
+	assert_int(sim.active_piece().x).is_equal(2)
+	sim.step(Commands.LEFT)
+	assert_int(sim.active_piece().x).is_equal(1)
+	sim.step(Commands.LEFT)
+	assert_int(sim.active_piece().x).is_equal(1)
+	sim.step(Commands.LEFT)
+	assert_int(sim.active_piece().x).is_equal(0)
+	_steps(sim, 10, Commands.LEFT)
+	assert_int(sim.active_piece().x).is_equal(0)
+
+
+func test_tapping_moves_one_column_per_press() -> void:
+	var sim := _sim()
+	sim.step(0)
+	for i in 3:
+		sim.step(Commands.RIGHT)
+		sim.step(0)
+	assert_int(sim.active_piece().x).is_equal(6)
+
+
+func test_arr_zero_slides_to_the_wall_when_das_charges() -> void:
+	var config := MatchConfig.new()
+	config.arr = 0
+	var sim := _sim(config)
+	sim.step(0)
+	sim.step(Commands.RIGHT)
+	assert_int(sim.active_piece().x).is_equal(4)
+	_steps(sim, 10, Commands.RIGHT)
+	assert_int(sim.active_piece().x).is_equal(6)
+
+
+func test_last_pressed_direction_wins() -> void:
+	var sim := _sim()
+	sim.step(0)
+	sim.step(Commands.LEFT)
+	sim.step(Commands.LEFT | Commands.RIGHT)
+	assert_int(sim.active_piece().x).is_equal(3)
