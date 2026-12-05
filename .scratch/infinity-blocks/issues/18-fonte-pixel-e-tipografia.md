@@ -1,7 +1,7 @@
 # Fonte pixel e tipografia
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 07, 10, 16
 
 ## Question
