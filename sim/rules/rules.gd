@@ -33,3 +33,5 @@ static func v1() -> Rules:
 @export var line_clear_delay: int
 ## Linhas por nível (meta fixa).
 @export var lines_per_level: int
+## Último nível da Maratona: completá-lo é a vitória.
+@export var marathon_last_level: int

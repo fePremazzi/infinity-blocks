@@ -8,3 +8,7 @@ var das := 10
 var arr := 2
 ## Multiplicador da gravidade no soft drop; 0 é instantâneo.
 var soft_drop_factor := 20
+
+enum Mode { MARATHON }
+
+var mode := Mode.MARATHON
