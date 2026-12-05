@@ -367,3 +367,42 @@ func test_stacking_in_the_middle_tops_out_and_stops() -> void:
 	assert_bool(topped).is_true()
 	assert_bool(sim.is_topped_out()).is_true()
 	assert_array(_steps(sim, 30, Commands.HARD)).is_empty()
+
+
+# I deitado nas colunas 1-4, L fora do caminho em 7-9, Z guardado. O T pousa sobre o I com a
+# caixa em (0, 0) e gira no horário: o 1º teste bate no I e o 2º, (-1, 0), encaixa o T em pé na
+# coluna 0. Cantos: 2 de parede + o I em (1, 0) = 3, com só 1 da frente: T-spin mini, sem linhas.
+func test_tspin_through_commands_is_detected_and_scored() -> void:
+	var sim := _sim()
+	sim.step(0)
+	_tap_times(sim, Commands.LEFT, 2)
+	sim.step(Commands.HARD)
+	_steps(sim, 6)
+	_tap_times(sim, Commands.RIGHT, 4)
+	sim.step(Commands.HARD)
+	_steps(sim, 6)
+	_tap(sim, Commands.HOLD)
+	assert_int(sim.active_piece().kind).is_equal(Piece.Kind.T)
+	_tap_times(sim, Commands.LEFT, 3)
+	while sim.active_piece().y > 0:
+		sim.step(Commands.SOFT)
+	sim.step(Commands.CW)
+	assert_int(sim.active_piece().x).is_equal(-1)
+
+	var events := sim.step(Commands.HARD)
+
+	var spin := _find(events, SimEvent.LINES_CLEARED)
+	assert_object(spin).is_not_null()
+	assert_int(spin.data.tspin).is_equal(TSpin.MINI)
+	assert_int(spin.data.lines).is_equal(0)
+	assert_int(sim.score()).is_equal(38 + 38 + 18 + 100)
+
+
+func test_successful_move_emits_moved_and_wall_does_not() -> void:
+	var config := MatchConfig.new()
+	config.arr = 0
+	var sim := _sim(config)
+	sim.step(0)
+	assert_array(_types(sim.step(Commands.LEFT))).contains([SimEvent.MOVED])
+	_steps(sim, 10, Commands.LEFT)
+	assert_array(_types(sim.step(Commands.LEFT))).not_contains([SimEvent.MOVED])

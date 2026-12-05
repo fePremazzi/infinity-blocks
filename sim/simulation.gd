@@ -76,7 +76,7 @@ func step(held_mask: int) -> Array[SimEvent]:
 		_rotate(Srs.CW, events)
 	if pressed & Commands.CCW:
 		_rotate(Srs.CCW, events)
-	_apply_shift(fresh_shift)
+	_apply_shift(fresh_shift, events)
 	_apply_gravity(held_mask & Commands.SOFT != 0)
 	_update_lock(events)
 	return events
@@ -167,29 +167,32 @@ func _update_shift(held: int, pressed: int) -> bool:
 	return true
 
 
-func _apply_shift(fresh: bool) -> void:
+func _apply_shift(fresh: bool, events: Array[SimEvent]) -> void:
 	if _shift_dir == 0:
 		return
+	var moved := 0
 	if fresh:
-		_try_move(_shift_dir)
+		moved = _try_move(_shift_dir)
+	elif _shift_ticks < _config.das:
 		return
-	if _shift_ticks < _config.das:
-		return
-	if _config.arr == 0:
+	elif _config.arr == 0:
 		while _try_move(_shift_dir):
-			pass
+			moved += 1
 	elif (_shift_ticks - _config.das) % _config.arr == 0:
-		_try_move(_shift_dir)
+		moved = _try_move(_shift_dir)
+	if moved > 0:
+		events.append(SimEvent.new(SimEvent.MOVED, {"dx": _shift_dir * moved}))
 
 
-func _try_move(dx: int) -> bool:
+## Devolve 1 se moveu e 0 se bateu.
+func _try_move(dx: int) -> int:
 	var moved := _active.moved(dx, 0)
 	if not _board.fits(moved):
-		return false
+		return 0
 	_active = moved
 	_consume_reset()
 	_last_was_rotation = false
-	return true
+	return 1
 
 
 func _bottom_row(piece: ActivePiece) -> int:
@@ -244,6 +247,9 @@ func _hard_drop(events: Array[SimEvent]) -> void:
 		_active = _active.moved(0, -1)
 		rows += 1
 	_score += 2 * rows
+	if rows > 0:
+		# Cair depois de girar desfaz o T-spin: a última ação passa a ser a queda.
+		_last_was_rotation = false
 	events.append(SimEvent.new(SimEvent.HARD_DROPPED, {"rows": rows}))
 	_lock(events)
 
