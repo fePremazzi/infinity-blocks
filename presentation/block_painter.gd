@@ -7,6 +7,14 @@ static func block(canvas: CanvasItem, pos: Vector2, size: int, kind: int) -> voi
 	_gem(canvas, pos, size, Palette.BASE[kind], Palette.light(kind), Palette.SHADE[kind])
 
 
+## Célula do Tabuleiro pelo valor guardado (tipo + 1 ou Board.GARBAGE).
+static func cell(canvas: CanvasItem, pos: Vector2, size: int, value: int) -> void:
+	if value == Board.GARBAGE:
+		_gem(canvas, pos, size, Palette.GARBAGE, Palette.GARBAGE.lightened(0.25), Palette.GARBAGE.darkened(0.35))
+	else:
+		block(canvas, pos, size, value - 1)
+
+
 static func frame_block(canvas: CanvasItem, pos: Vector2, size: int) -> void:
 	_gem(canvas, pos, size, Palette.FRAME, Palette.FRAME.lightened(0.3), Palette.FRAME.darkened(0.4))
 

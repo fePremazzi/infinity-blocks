@@ -52,11 +52,11 @@ func _draw() -> void:
 		for x in Board.WIDTH:
 			var v := board.cell(x, y)
 			if v != 0:
-				BlockPainter.block(self, _cell_pos(x, y), CELL, v - 1)
+				BlockPainter.cell(self, _cell_pos(x, y), CELL, v)
 	for x in Board.WIDTH:
 		var v := board.cell(x, VISIBLE_ROWS)
 		if v != 0:
-			_strip(x, v - 1)
+			_strip(x, v)
 	var piece := simulation.active_piece()
 	if piece == null:
 		return
@@ -70,7 +70,7 @@ func _draw() -> void:
 		if c.y < VISIBLE_ROWS:
 			BlockPainter.block(self, _cell_pos(c.x, c.y), CELL, piece.kind)
 		elif c.y == VISIBLE_ROWS:
-			_strip(c.x, piece.kind)
+			_strip(c.x, piece.kind + 1)
 
 
 ## Cada linha começa a sumir um pouco depois da de cima; some cobrindo o bloco com o fundo.
@@ -83,12 +83,13 @@ func _draw_dissolving() -> void:
 			var v := _dissolved.cell(x, y)
 			if v != 0:
 				var pos := _cell_pos(x, y)
-				BlockPainter.block(self, pos, CELL, v - 1)
+				BlockPainter.cell(self, pos, CELL, v)
 				draw_rect(Rect2(pos, Vector2(CELL, CELL)), Color(Palette.BOARD_PANEL, fade))
 
 
-func _strip(x: int, kind: int) -> void:
-	draw_rect(Rect2(ORIGIN + Vector2(x * CELL, -STRIP), Vector2(CELL, STRIP)), Palette.BASE[kind])
+func _strip(x: int, value: int) -> void:
+	var color := Palette.GARBAGE if value == Board.GARBAGE else Palette.BASE[value - 1]
+	draw_rect(Rect2(ORIGIN + Vector2(x * CELL, -STRIP), Vector2(CELL, STRIP)), color)
 
 
 func _draw_frame() -> void:

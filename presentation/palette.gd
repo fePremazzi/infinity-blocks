@@ -7,6 +7,8 @@ const BACKGROUND := Color("0b0a14")
 const BOARD_PANEL := Color(0.05, 0.05, 0.1, 0.85)
 const GRID := Color(1, 1, 1, 0.04)
 const FRAME := Color("3a4466")
+## Lixo: cinza, sem brilho de cor.
+const GARBAGE := Color("8b9bb4")
 const LABEL := Color("8b9bb4")
 const VALUE := Color("ffffff")
 const TSPIN_TEXT := Color("9a6bd6")

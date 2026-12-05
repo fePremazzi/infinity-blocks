@@ -42,3 +42,13 @@ static func v1() -> Rules:
 @export var countdown_ticks: int
 ## Infinito: espera da dissolução do Tabuleiro, em ticks.
 @export var dissolve_ticks: int
+## Lixo enviado, índice = linhas limpas. Bônus de B2B somado quando o B2B se aplica.
+@export var garbage_lines: PackedInt32Array
+@export var garbage_tspin: PackedInt32Array
+@export var garbage_tspin_mini: PackedInt32Array
+@export var garbage_b2b_lines: PackedInt32Array
+@export var garbage_b2b_tspin: PackedInt32Array
+@export var garbage_b2b_tspin_mini: PackedInt32Array
+@export var garbage_perfect_clear: int
+## Bônus de combo (Puyo Puyo Tetris 2), índice = contador; o último vale para os maiores.
+@export var garbage_combo: PackedInt32Array
