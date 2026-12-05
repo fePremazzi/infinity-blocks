@@ -25,6 +25,9 @@ var _spawn_wait := 0
 ## O DAS continua carregando durante o ARE.
 var _shift_dir := 0
 var _shift_ticks := 0
+## Para o T-spin: a última ação bem-sucedida foi uma rotação, e com qual kick.
+var _last_was_rotation := false
+var _last_kick := -1
 
 
 func _init(seed_value: int, rules: Rules, config: MatchConfig) -> void:
@@ -50,8 +53,12 @@ func step(held_mask: int) -> Array[SimEvent]:
 	if pressed & Commands.HARD:
 		_hard_drop(events)
 		return events
+	if pressed & Commands.CW:
+		_rotate(Srs.CW, events)
+	if pressed & Commands.CCW:
+		_rotate(Srs.CCW, events)
 	_apply_shift(fresh_shift)
-	_apply_gravity()
+	_apply_gravity(held_mask & Commands.SOFT != 0)
 	return events
 
 
@@ -71,15 +78,31 @@ func next_pieces(count: int) -> Array[int]:
 	return _queue.slice(0, count)
 
 
-func _apply_gravity() -> void:
-	_fall += _rules.gravity[mini(_level, _rules.gravity.size()) - 1]
+func _apply_gravity(soft: bool) -> void:
+	var g: int = _rules.gravity[mini(_level, _rules.gravity.size()) - 1]
+	if soft:
+		g = Board.HEIGHT * ONE_ROW if _config.soft_drop_factor == 0 else g * _config.soft_drop_factor
+	_fall += g
 	while _fall >= ONE_ROW:
 		var below := _active.moved(0, -1)
 		if not _board.fits(below):
 			_fall = 0
 			return
 		_active = below
+		_last_was_rotation = false
 		_fall -= ONE_ROW
+		if soft:
+			_score += 1
+
+
+func _rotate(direction: int, events: Array[SimEvent]) -> void:
+	var result := Srs.try_rotate(_board, _active, direction, _rules)
+	if result.kick_index < 0:
+		return
+	_active = result.piece
+	_last_was_rotation = true
+	_last_kick = result.kick_index
+	events.append(SimEvent.new(SimEvent.ROTATED, {"kick": result.kick_index}))
 
 
 ## Atualiza a direção e o contador do DAS. Devolve true quando a direção acabou de ser apertada.
@@ -126,6 +149,7 @@ func _try_move(dx: int) -> bool:
 	if not _board.fits(moved):
 		return false
 	_active = moved
+	_last_was_rotation = false
 	return true
 
 

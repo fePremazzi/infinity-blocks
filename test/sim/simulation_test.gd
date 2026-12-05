@@ -166,3 +166,34 @@ func test_last_pressed_direction_wins() -> void:
 	sim.step(Commands.LEFT)
 	sim.step(Commands.LEFT | Commands.RIGHT)
 	assert_int(sim.active_piece().x).is_equal(3)
+
+
+func test_rotation_fires_once_per_press() -> void:
+	var sim := _sim()
+	sim.step(0)
+	var events := sim.step(Commands.CW)
+	assert_array(_types(events)).contains([SimEvent.ROTATED])
+	assert_int(sim.active_piece().rotation).is_equal(1)
+	_steps(sim, 5, Commands.CW)
+	assert_int(sim.active_piece().rotation).is_equal(1)
+	sim.step(Commands.CCW)
+	assert_int(sim.active_piece().rotation).is_equal(0)
+
+
+# Soft drop 20x a gravidade do nível 1: 1 linha a cada 3 ticks, 1 ponto por linha.
+func test_soft_drop_is_twenty_times_gravity_and_scores_one_per_row() -> void:
+	var sim := _sim()
+	sim.step(0)
+	_steps(sim, 30, Commands.SOFT)
+	assert_int(sim.active_piece().y).is_equal(17 - 10)
+	assert_int(sim.score()).is_equal(10)
+
+
+func test_instant_soft_drop_reaches_the_floor_in_one_tick_without_locking() -> void:
+	var config := MatchConfig.new()
+	config.soft_drop_factor = 0
+	var sim := _sim(config)
+	sim.step(0)
+	sim.step(Commands.SOFT)
+	assert_int(sim.active_piece().y).is_equal(-2)
+	assert_int(sim.score()).is_equal(19)
