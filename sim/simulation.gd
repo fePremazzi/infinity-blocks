@@ -37,6 +37,10 @@ var _lowest_row := 0
 ## Hold: tipo guardado (-1 vazio) e se pode usar de novo (volta ao travar).
 var _hold := -1
 var _hold_available := true
+var _lines := 0
+var _b2b := false
+var _combo := Scoring.NO_COMBO
+var _topped_out := false
 
 
 func _init(seed_value: int, rules: Rules, config: MatchConfig) -> void:
@@ -51,6 +55,8 @@ func step(held_mask: int) -> Array[SimEvent]:
 	var events: Array[SimEvent] = []
 	var pressed := held_mask & ~_prev_mask
 	_prev_mask = held_mask
+	if _topped_out:
+		return events
 	var fresh_shift := _update_shift(held_mask, pressed)
 	if _active == null:
 		if _spawn_wait > 0:
@@ -61,6 +67,8 @@ func step(held_mask: int) -> Array[SimEvent]:
 		return events
 	if pressed & Commands.HOLD and _hold_available:
 		_do_hold(events)
+		if _topped_out:
+			return events
 	if pressed & Commands.HARD:
 		_hard_drop(events)
 		return events
@@ -76,6 +84,18 @@ func step(held_mask: int) -> Array[SimEvent]:
 
 func hold_piece() -> int:
 	return _hold
+
+
+func lines() -> int:
+	return _lines
+
+
+func level() -> int:
+	return _level
+
+
+func is_topped_out() -> bool:
+	return _topped_out
 
 
 func score() -> int:
@@ -229,11 +249,41 @@ func _hard_drop(events: Array[SimEvent]) -> void:
 
 
 func _lock(events: Array[SimEvent]) -> void:
-	_board.place(_active)
-	events.append(SimEvent.new(SimEvent.LOCKED, {"kind": _active.kind}))
+	var piece := _active
+	var tspin := TSpin.detect(_board, piece, _last_was_rotation, _last_kick)
+	_board.place(piece)
 	_active = null
 	_hold_available = true
+	events.append(SimEvent.new(SimEvent.LOCKED, {"kind": piece.kind}))
+	if _bottom_row(piece) >= SPAWN_ROW:
+		_top_out(events, "lock_out")
+		return
+	var cleared := _board.clear_full_rows()
+	var pc := cleared > 0 and _board.is_empty()
+	var award := Scoring.award(_rules, cleared, tspin, pc, _level, _b2b, _combo)
+	var b2b_applied := cleared > 0 and award.b2b and _b2b
+	_score += award.points
+	_b2b = award.b2b
+	_combo = award.combo
 	_spawn_wait = _rules.are
+	if cleared > 0 or tspin != TSpin.NONE:
+		events.append(SimEvent.new(SimEvent.LINES_CLEARED, {
+			"lines": cleared, "tspin": tspin, "b2b": b2b_applied,
+			"combo": _combo, "perfect_clear": pc, "points": award.points,
+		}))
+	if cleared > 0:
+		_spawn_wait += _rules.line_clear_delay
+		_lines += cleared
+		var new_level := _config.start_level + _lines / _rules.lines_per_level
+		if new_level > _level:
+			_level = new_level
+			events.append(SimEvent.new(SimEvent.LEVEL_UP, {"level": _level}))
+
+
+func _top_out(events: Array[SimEvent], reason: String) -> void:
+	_topped_out = true
+	_active = null
+	events.append(SimEvent.new(SimEvent.TOP_OUT, {"reason": reason}))
 
 
 func _fill_queue() -> void:
@@ -247,6 +297,9 @@ func _spawn(kind: int, events: Array[SimEvent]) -> void:
 		lowest = mini(lowest, c.y)
 	var x := 4 if kind == Piece.Kind.O else 3
 	var piece := ActivePiece.new(kind, 0, x, SPAWN_ROW - lowest)
+	if not _board.fits(piece):
+		_top_out(events, "block_out")
+		return
 	var below := piece.moved(0, -1)
 	if _board.fits(below):
 		piece = below

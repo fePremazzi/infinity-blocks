@@ -51,3 +51,33 @@ func fits(piece: ActivePiece) -> bool:
 func place(piece: ActivePiece) -> void:
 	for c in piece.cells():
 		set_cell(c.x, c.y, piece.kind + 1)
+
+
+## Remove as linhas cheias e desce as de cima. Devolve quantas foram removidas.
+func clear_full_rows() -> int:
+	var cleared := 0
+	var write := 0
+	for y in HEIGHT:
+		var full := true
+		for x in WIDTH:
+			if _cells[y * WIDTH + x] == 0:
+				full = false
+				break
+		if full:
+			cleared += 1
+			continue
+		if write != y:
+			for x in WIDTH:
+				_cells[write * WIDTH + x] = _cells[y * WIDTH + x]
+		write += 1
+	for y in range(write, HEIGHT):
+		for x in WIDTH:
+			_cells[y * WIDTH + x] = 0
+	return cleared
+
+
+func is_empty() -> bool:
+	for v in _cells:
+		if v != 0:
+			return false
+	return true

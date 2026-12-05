@@ -19,3 +19,5 @@ gravity = PackedInt32Array(1093, 1378, 1769, 2311, 3076, 4169, 5759, 8107, 11635
 are = 6
 lock_delay = 30
 lock_resets = 15
+line_clear_delay = 20
+lines_per_level = 10

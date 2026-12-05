@@ -30,3 +30,6 @@ static func v1() -> Rules:
 @export var are: int
 @export var lock_delay: int
 @export var lock_resets: int
+@export var line_clear_delay: int
+## Linhas por nível (meta fixa).
+@export var lines_per_level: int

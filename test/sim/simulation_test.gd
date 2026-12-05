@@ -301,3 +301,69 @@ func test_hold_after_lock_swaps_with_held_piece() -> void:
 	assert_int(sim.active_piece().kind).is_equal(Piece.Kind.I)
 	assert_int(sim.active_piece().y).is_equal(17)
 	assert_int(sim.hold_piece()).is_equal(Piece.Kind.Z)
+
+
+func _tap_times(sim: Simulation, mask: int, times: int) -> void:
+	for i in times:
+		_tap(sim, mask)
+
+
+# Monta uma Simples com as 3 primeiras Peças da Seed: I nas colunas 0-3, L em 4-6 e,
+# depois de guardar o Z, T em 7-9. Cada hard drop cai 19 linhas (38 pontos).
+func _play_single(sim: Simulation) -> Array[SimEvent]:
+	sim.step(0)
+	_tap_times(sim, Commands.LEFT, 3)
+	sim.step(Commands.HARD)
+	_steps(sim, 6)
+	_tap(sim, Commands.RIGHT)
+	sim.step(Commands.HARD)
+	_steps(sim, 6)
+	_tap(sim, Commands.HOLD)
+	_tap_times(sim, Commands.RIGHT, 4)
+	return sim.step(Commands.HARD)
+
+
+func _find(events: Array[SimEvent], type: int) -> SimEvent:
+	for e in events:
+		if e.type == type:
+			return e
+	return null
+
+
+func test_full_row_clears_and_scores() -> void:
+	var sim := _sim()
+
+	var events := _play_single(sim)
+
+	var cleared := _find(events, SimEvent.LINES_CLEARED)
+	assert_object(cleared).is_not_null()
+	assert_int(cleared.data.lines).is_equal(1)
+	assert_int(cleared.data.tspin).is_equal(TSpin.NONE)
+	assert_bool(cleared.data.perfect_clear).is_false()
+	assert_str(_board_row(sim, 0)).is_equal("......X.X.")
+	assert_str(_board_row(sim, 1)).is_equal("..........")
+	assert_int(sim.lines()).is_equal(1)
+	assert_int(sim.score()).is_equal(3 * 38 + 100)
+
+
+# Depois de limpar, a próxima Peça espera o atraso de limpeza (20) mais o ARE (6).
+func test_line_clear_delay_comes_before_are() -> void:
+	var sim := _sim()
+	_play_single(sim)
+	_steps(sim, 25)
+	assert_object(sim.active_piece()).is_null()
+	sim.step(0)
+	assert_int(sim.active_piece().kind).is_equal(Piece.Kind.S)
+
+
+func test_stacking_in_the_middle_tops_out_and_stops() -> void:
+	var sim := _sim()
+	var topped := false
+	for i in 400:
+		var events := sim.step(Commands.HARD if i % 2 == 0 else 0)
+		if SimEvent.TOP_OUT in _types(events):
+			topped = true
+			break
+	assert_bool(topped).is_true()
+	assert_bool(sim.is_topped_out()).is_true()
+	assert_array(_steps(sim, 30, Commands.HARD)).is_empty()
