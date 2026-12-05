@@ -52,3 +52,5 @@ Decidido com o humano em 2026-12-04. Tudo é Apresentação, disparado pelos eve
   - Tremor desligado: nenhum tremor.
   - Flashes desligados: nada acende em branco nem cobre a tela; acendimentos viram mudanças de no máximo 1 tom; o "salto" vira fade; o Perigo fica com moldura vermelha fixa; o perfect clear mantém as partículas sem flash.
   - Sem opção extra de "efeitos reduzidos": o "Fundo simples" cobre o resto.
+
+**Atualização (2026-12-05, montagem do GDD):** o texto de subida de nível é traduzido: "NÍVEL N" em PT-BR e "LEVEL N" em inglês, como o resto do HUD em [Fonte pixel e tipografia](18-fonte-pixel-e-tipografia.md).

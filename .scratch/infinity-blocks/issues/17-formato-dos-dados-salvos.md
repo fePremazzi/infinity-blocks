@@ -45,3 +45,5 @@ Decidido com o humano em 2026-12-04.
 - **Versões:** `settings.cfg` e `records.json` têm `schema_version`, com migrações em sequência no carregamento. Cada `rules_version` publicada fica congelada no repositório (por exemplo `sim/rules/v1.tres`) para manter Replays antigos reproduzíveis. Recordes de regras antigas continuam no ranking.
 - **Corrupção:** escrita atômica (`.tmp` e renomear) com `.bak` da versão anterior. Se falhar ao carregar: tenta o `.bak`; se falhar também, renomeia o quebrado para `.corrupt-<data>` (nunca apaga) e usa os padrões. Salva as configurações ao sair das Opções; recordes, estatísticas e Replay no fim de cada Partida.
 - **Edição manual:** sem proteção na v1. Um ranking online futuro validaria reproduzindo o Replay no servidor.
+
+**Atualização (2026-12-05, montagem do GDD):** o `.ibr` v1 não guarda Lixo recebido, porque o solo não tem Lixo. O versus cria o formato v2 com uma seção de Lixo recebido (tick em que chegou + ataque).

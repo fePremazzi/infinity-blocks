@@ -47,3 +47,5 @@ Decidido com o humano em 2026-12-03. A base é [`research/arquitetura-determinis
   - tabelas de kick e de pontuação (parametrizados);
   - T-spin.
 - **Replays:** toda partida grava o Replay em memória, e só os de recorde pessoal vão para `user://`. A v1 **não tem tela de visualização de Replay**.
+
+**Atualização (2026-12-05, montagem do GDD):** o **Perigo** é calculado pela Apresentação lendo o Tabuleiro (pilha a 4 linhas ou menos do topo visível). Não é evento da Simulação nem entra no Replay.

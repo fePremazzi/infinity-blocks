@@ -1,6 +1,6 @@
 # Infinity Blocks: GDD e especificação técnica
 
-> **Status:** rascunho para revisão (2026-12-05).
+> **Status:** aprovado (2026-12-05). Mudanças futuras entram nos tickets de origem e são refletidas aqui.
 >
 > **Como ler:** este documento é a porta de entrada. Cada seção resume a decisão e aponta para o ticket que a guarda. **O ticket é a fonte da verdade.** Os valores completos (tabelas de kick, pontuação, gravidade e Lixo) estão nos tickets e nas pesquisas linkadas.
 >
@@ -14,7 +14,7 @@ O tema é o cosmos com toques fractais. O tom é contemplativo e fica intenso co
 
 O jogo não usa marca, música (Korobeiniki) nem visual do Tetris. As mecânicas do gênero são usadas livremente.
 
-**Pilares** (proposta desta montagem, para revisão):
+**Pilares:**
 1. **Legibilidade acima de tudo.** As Peças têm cores fixas e contraste alto, e o fundo nunca compete com o Tabuleiro.
 2. **Justo e determinístico.** As regras seguem o padrão do gênero, sem variações. A mesma Seed com os mesmos Comandos produz a mesma Partida.
 3. **Calma que vira intensidade.** As Regiões, a música e o juice acompanham a velocidade. O Infinito é o refúgio calmo.
@@ -247,10 +247,10 @@ Itens provisórios ou ainda não verificados. Não são decisões abertas: cada 
 
 ## 15. Ajustes feitos na montagem
 
-Ao cruzar os tickets, encontrei três pontos que pedem confirmação:
-1. **Lixo no Replay.** A pesquisa de arquitetura incluía o Lixo recebido (com o tick em que chegou) no Replay, mas o formato `.ibr` não tem esse campo. No solo não há Lixo. **Proposta:** o `.ibr` v1 fica como está, e o versus cria o formato v2 com uma seção de Lixo recebido.
-2. **Quem detecta o Perigo.** A lista de eventos da Simulação não inclui o Perigo. **Proposta:** a Apresentação calcula o Perigo lendo o Tabuleiro (pilha a 4 linhas ou menos do topo visível). Ele não afeta as regras, então fica fora da Simulação e do Replay.
-3. **Textos de "LEVEL N" e do HUD.** O protótipo e o juice usam rótulos em inglês, mas a decisão de tipografia traduz o HUD. **Proposta:** usar "NÍVEL N" em PT-BR e "LEVEL N" em inglês, e os rótulos do HUD conforme a decisão de tipografia.
+Pontos encontrados ao cruzar os tickets, decididos com o humano e registrados nos tickets de origem:
+1. **Lixo no Replay.** A pesquisa de arquitetura incluía o Lixo recebido (com o tick em que chegou) no Replay, mas o formato `.ibr` não tem esse campo. No solo não há Lixo. **Decisão:** o `.ibr` v1 fica como está, e o versus cria o formato v2 com uma seção de Lixo recebido.
+2. **Quem detecta o Perigo.** A lista de eventos da Simulação não inclui o Perigo. **Decisão:** a Apresentação calcula o Perigo lendo o Tabuleiro (pilha a 4 linhas ou menos do topo visível). Ele não afeta as regras, então fica fora da Simulação e do Replay.
+3. **Textos de "LEVEL N" e do HUD.** O protótipo e o juice usam rótulos em inglês, mas a decisão de tipografia traduz o HUD. **Decisão:** usar "NÍVEL N" em PT-BR e "LEVEL N" em inglês, e os rótulos do HUD conforme a decisão de tipografia.
 
 ## 16. Ordem de implementação
 
