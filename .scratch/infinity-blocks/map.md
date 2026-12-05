@@ -49,10 +49,10 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 - [Formato dos dados salvos](issues/17-formato-dos-dados-salvos.md): `%APPDATA%\Infinity Blocks`; `settings.cfg` + `records.json` + `replays/*.ibr` binário com delta de Comandos e `state_hash`; desempates por modo; `schema_version` com migração; regras antigas congeladas; escrita atômica com `.bak`; sem antifraude
 - [Fonte pixel e tipografia](issues/18-fonte-pixel-e-tipografia.md): fonte própria Micro (3×7, maiúsculas com acento) para o HUD + monogram (CC0) para menus, reserva Pixel Operator; só escalas inteiras; ∞ e ícones de botão como sprites; teste de acentos na importação; HUD traduzido (DUPLA/TRIPLA/QUADRA), jargão T-SPIN/B2B/COMBO/PERFECT CLEAR igual nos dois idiomas
 - [Pipeline de assets](issues/19-pipeline-de-assets.md): `.gdignore` em `/art`, `/audio-src`, `/tools`; export Lua do Aseprite commitado com manifesto SHA-256 checado no CI; JSON → SpriteFrames por script headless; Nearest + escala inteira; ffmpeg para OGG −16 LUFS e WAV; testes de `CREDITS.md` (pastas `thirdparty/`) e de acentos; LFS só para áudio-fonte
+- [Pipeline de build e publicação](issues/20-pipeline-de-build-e-publicacao.md): preset x86_64 com PCK separado e rcedit; Godot do CI com SHA-256 fixado; `ci.yml` em ubuntu + windows, `release.yml` por tag com butler; SemVer + `rules_version` inteiro; canais `windows` e `windows-beta`; "$0 ou doe"; página sem a palavra "Tetris"; código MIT, assets próprios com direitos reservados
 
 ## Not yet specified
 
-- **Montagem da especificação final:** consolidar as decisões num GDD com a especificação técnica, que é o artefato de destino.
 
 ## Out of scope
 
