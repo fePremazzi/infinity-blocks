@@ -1,7 +1,7 @@
 # Pipeline de assets
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 05, 07, 09, 11
 
 ## Question
