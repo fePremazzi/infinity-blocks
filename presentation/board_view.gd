@@ -8,11 +8,27 @@ const CELL := 16
 const VISIBLE_ROWS := 20
 const STRIP := 3
 
+## Dissolução do Infinito: o Tabuleiro de antes some de cima para baixo em DISSOLVE_SECONDS.
+const DISSOLVE_SECONDS := 1.0
+
 var simulation: Simulation
+var _dissolved: Board = null
+var _dissolve_time := 0.0
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _dissolved != null:
+		_dissolve_time += delta
+		if _dissolve_time >= DISSOLVE_SECONDS:
+			_dissolved = null
 	queue_redraw()
+
+
+func on_sim_events(_tick: int, events: Array[SimEvent]) -> void:
+	for e in events:
+		if e.type == SimEvent.BOARD_DISSOLVED:
+			_dissolved = Board.from_bytes(e.data.cells)
+			_dissolve_time = 0.0
 
 
 func _cell_pos(x: int, y: int) -> Vector2:
@@ -29,6 +45,8 @@ func _draw() -> void:
 	_draw_frame()
 	if simulation == null:
 		return
+	if _dissolved != null:
+		_draw_dissolving()
 	var board := simulation.board()
 	for y in VISIBLE_ROWS:
 		for x in Board.WIDTH:
@@ -53,6 +71,20 @@ func _draw() -> void:
 			BlockPainter.block(self, _cell_pos(c.x, c.y), CELL, piece.kind)
 		elif c.y == VISIBLE_ROWS:
 			_strip(c.x, piece.kind)
+
+
+## Cada linha começa a sumir um pouco depois da de cima; some cobrindo o bloco com o fundo.
+func _draw_dissolving() -> void:
+	var progress := _dissolve_time / DISSOLVE_SECONDS
+	for y in VISIBLE_ROWS:
+		var start := float(VISIBLE_ROWS - 1 - y) / VISIBLE_ROWS * 0.5
+		var fade := clampf((progress - start) / 0.5, 0.0, 1.0)
+		for x in Board.WIDTH:
+			var v := _dissolved.cell(x, y)
+			if v != 0:
+				var pos := _cell_pos(x, y)
+				BlockPainter.block(self, pos, CELL, v - 1)
+				draw_rect(Rect2(pos, Vector2(CELL, CELL)), Color(Palette.BOARD_PANEL, fade))
 
 
 func _strip(x: int, kind: int) -> void:

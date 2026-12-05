@@ -43,12 +43,18 @@ var _combo := Scoring.NO_COMBO
 var _topped_out := false
 var _finished := false
 var _tick := 0
+## Peças travadas na Partida.
+var _pieces := 0
+## Duração da contagem 3-2-1 em ticks (0 = sem contagem).
+var _countdown_len := 0
 
 
 func _init(seed_value: int, rules: Rules, config: MatchConfig) -> void:
 	_rules = rules
 	_config = config
-	_level = config.start_level
+	_level = Modes.level_for(config, rules, 0)
+	if config.countdown and config.mode != MatchConfig.Mode.INFINITE:
+		_countdown_len = rules.countdown_ticks
 	_bag = PieceBag.new(RngStreams.from_seed(seed_value).pieces)
 	_fill_queue()
 
@@ -61,20 +67,34 @@ func step(held_mask: int) -> Array[SimEvent]:
 		return events
 	_tick += 1
 	var fresh_shift := _update_shift(held_mask, pressed)
+	if _tick <= _countdown_len:
+		var step_len := _countdown_len / 3
+		if (_tick - 1) % step_len == 0:
+			events.append(SimEvent.new(SimEvent.COUNTDOWN, {"n": 3 - (_tick - 1) / step_len}))
+		return events
+	if _countdown_len > 0 and _tick == _countdown_len + 1:
+		events.append(SimEvent.new(SimEvent.COUNTDOWN, {"n": 0}))
+	_play(held_mask, pressed, fresh_shift, events)
+	if not _finished and not _topped_out:
+		_check_finished(events)
+	return events
+
+
+func _play(held_mask: int, pressed: int, fresh_shift: bool, events: Array[SimEvent]) -> void:
 	if _active == null:
 		if _spawn_wait > 0:
 			_spawn_wait -= 1
 		if _spawn_wait == 0:
 			_spawn(_queue.pop_front(), events)
 			_fill_queue()
-		return events
+		return
 	if pressed & Commands.HOLD and _hold_available:
 		_do_hold(events)
 		if _topped_out:
-			return events
+			return
 	if pressed & Commands.HARD:
 		_hard_drop(events)
-		return events
+		return
 	if pressed & Commands.CW:
 		_rotate(Srs.CW, events)
 	if pressed & Commands.CCW:
@@ -82,7 +102,16 @@ func step(held_mask: int) -> Array[SimEvent]:
 	_apply_shift(fresh_shift, events)
 	_apply_gravity(held_mask & Commands.SOFT != 0)
 	_update_lock(events)
-	return events
+
+
+## Termina a Partida se a regra do modo mandar. Devolve true se terminou.
+func _check_finished(events: Array[SimEvent]) -> bool:
+	if not Modes.is_finished(_config, _rules, _lines, game_ticks()):
+		return false
+	_finished = true
+	_active = null
+	events.append(SimEvent.new(SimEvent.MODE_FINISHED, {"won": true}))
+	return true
 
 
 func hold_piece() -> int:
@@ -109,6 +138,15 @@ func is_finished() -> bool:
 ## Ticks jogados desde o início (o primeiro step é o tick 1).
 func tick() -> int:
 	return _tick
+
+
+## Ticks de jogo desde o GO (0 durante a contagem). É o tempo do Sprint e do Ultra.
+func game_ticks() -> int:
+	return maxi(0, _tick - _countdown_len)
+
+
+func pieces() -> int:
+	return _pieces
 
 
 func score() -> int:
@@ -272,6 +310,7 @@ func _lock(events: Array[SimEvent]) -> void:
 	var tspin := TSpin.detect(_board, piece, _last_was_rotation, _last_kick)
 	_board.place(piece)
 	_active = null
+	_pieces += 1
 	_hold_available = true
 	events.append(SimEvent.new(SimEvent.LOCKED, {"kind": piece.kind}))
 	if _bottom_row(piece) >= SPAWN_ROW:
@@ -293,20 +332,32 @@ func _lock(events: Array[SimEvent]) -> void:
 	if cleared > 0:
 		_spawn_wait += _rules.line_clear_delay
 		_lines += cleared
-		if Modes.is_finished(_config, _rules, _lines):
-			_finished = true
-			events.append(SimEvent.new(SimEvent.MODE_FINISHED, {"won": true}))
+		if _check_finished(events):
 			return
-		var new_level := _config.start_level + _lines / _rules.lines_per_level
+		var new_level := Modes.level_for(_config, _rules, _lines)
 		if new_level > _level:
 			_level = new_level
 			events.append(SimEvent.new(SimEvent.LEVEL_UP, {"level": _level}))
 
 
 func _top_out(events: Array[SimEvent], reason: String) -> void:
+	if _config.mode == MatchConfig.Mode.INFINITE:
+		_dissolve(events, reason)
+		return
 	_topped_out = true
 	_active = null
 	events.append(SimEvent.new(SimEvent.TOP_OUT, {"reason": reason}))
+
+
+## Infinito: o Tabuleiro se dissolve inteiro e a Partida segue depois da espera.
+## As linhas dissolvidas não contam.
+func _dissolve(events: Array[SimEvent], reason: String) -> void:
+	var cells := _board.to_bytes()
+	_board = Board.new()
+	_active = null
+	_spawn_wait = _rules.dissolve_ticks
+	_combo = Scoring.NO_COMBO
+	events.append(SimEvent.new(SimEvent.BOARD_DISSOLVED, {"reason": reason, "cells": cells}))
 
 
 func _fill_queue() -> void:
@@ -321,6 +372,9 @@ func _spawn(kind: int, events: Array[SimEvent]) -> void:
 	var x := 4 if kind == Piece.Kind.O else 3
 	var piece := ActivePiece.new(kind, 0, x, SPAWN_ROW - lowest)
 	if not _board.fits(piece):
+		if _config.mode == MatchConfig.Mode.INFINITE:
+			# A Peça que não coube nasce depois da dissolução.
+			_queue.push_front(kind)
 		_top_out(events, "block_out")
 		return
 	var below := piece.moved(0, -1)
@@ -335,3 +389,102 @@ func _spawn(kind: int, events: Array[SimEvent]) -> void:
 	_last_was_rotation = false
 	_last_kick = -1
 	events.append(SimEvent.new(SimEvent.PIECE_SPAWNED, {"kind": kind}))
+
+
+## Campos inteiros do estado, na ordem em que entram no state_hash.
+const _INT_FIELDS := [
+	"tick", "countdown_len", "level", "fall", "score", "prev_mask", "spawn_wait",
+	"shift_dir", "shift_ticks", "last_was_rotation", "last_kick", "lock_ticks", "resets_left",
+	"touched", "lowest_row", "hold", "hold_available", "lines", "b2b", "combo",
+	"topped_out", "finished", "pieces",
+]
+
+
+## Todo o estado da Partida em tipos simples (int, bool, Array, PackedByteArray).
+## Simulation.restore(snapshot(), rules) continua a Partida exatamente do mesmo ponto.
+func snapshot() -> Dictionary:
+	return {
+		"config": {
+			"mode": _config.mode, "start_level": _config.start_level, "das": _config.das,
+			"arr": _config.arr, "soft_drop_factor": _config.soft_drop_factor,
+			"countdown": _config.countdown,
+		},
+		"bag": _bag.state(),
+		"queue": _queue.duplicate(),
+		"board": _board.to_bytes(),
+		"active": [] if _active == null else [_active.kind, _active.rotation, _active.x, _active.y],
+		"tick": _tick, "countdown_len": _countdown_len, "level": _level, "fall": _fall,
+		"score": _score, "prev_mask": _prev_mask, "spawn_wait": _spawn_wait,
+		"shift_dir": _shift_dir, "shift_ticks": _shift_ticks,
+		"last_was_rotation": _last_was_rotation, "last_kick": _last_kick,
+		"lock_ticks": _lock_ticks, "resets_left": _resets_left, "touched": _touched,
+		"lowest_row": _lowest_row, "hold": _hold, "hold_available": _hold_available,
+		"lines": _lines, "b2b": _b2b, "combo": _combo, "topped_out": _topped_out,
+		"finished": _finished, "pieces": _pieces,
+	}
+
+
+static func restore(snap: Dictionary, rules: Rules) -> Simulation:
+	var c: Dictionary = snap.config
+	var config := MatchConfig.new()
+	config.mode = c.mode as MatchConfig.Mode
+	config.start_level = c.start_level
+	config.das = c.das
+	config.arr = c.arr
+	config.soft_drop_factor = c.soft_drop_factor
+	config.countdown = c.countdown
+	var sim := Simulation.new(0, rules, config)
+	sim._bag = PieceBag.from_state(snap.bag)
+	sim._queue.assign(snap.queue)
+	sim._board = Board.from_bytes(snap.board)
+	var a: Array = snap.active
+	sim._active = null if a.is_empty() else ActivePiece.new(a[0], a[1], a[2], a[3])
+	sim._tick = snap.tick
+	sim._countdown_len = snap.countdown_len
+	sim._level = snap.level
+	sim._fall = snap.fall
+	sim._score = snap.score
+	sim._prev_mask = snap.prev_mask
+	sim._spawn_wait = snap.spawn_wait
+	sim._shift_dir = snap.shift_dir
+	sim._shift_ticks = snap.shift_ticks
+	sim._last_was_rotation = snap.last_was_rotation
+	sim._last_kick = snap.last_kick
+	sim._lock_ticks = snap.lock_ticks
+	sim._resets_left = snap.resets_left
+	sim._touched = snap.touched
+	sim._lowest_row = snap.lowest_row
+	sim._hold = snap.hold
+	sim._hold_available = snap.hold_available
+	sim._lines = snap.lines
+	sim._b2b = snap.b2b
+	sim._combo = snap.combo
+	sim._topped_out = snap.topped_out
+	sim._finished = snap.finished
+	sim._pieces = snap.pieces
+	return sim
+
+
+## FNV-1a 32 do estado codificado byte a byte: inteiros em 64 bits little-endian, na ordem fixa.
+func state_hash() -> int:
+	var snap := snapshot()
+	var out := StreamPeerBuffer.new()
+	var c: Dictionary = snap.config
+	for key in ["mode", "start_level", "das", "arr", "soft_drop_factor", "countdown"]:
+		out.put_64(int(c[key]))
+	var bag: Dictionary = snap.bag
+	for v: int in bag.prng:
+		out.put_64(v)
+	_put_list(out, bag.queue)
+	_put_list(out, snap.queue)
+	out.put_data(snap.board)
+	_put_list(out, snap.active)
+	for key: String in _INT_FIELDS:
+		out.put_64(int(snap[key]))
+	return Fnv.hash32(out.data_array)
+
+
+static func _put_list(out: StreamPeerBuffer, values: Array) -> void:
+	out.put_64(values.size())
+	for v: int in values:
+		out.put_64(v)

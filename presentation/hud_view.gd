@@ -4,7 +4,7 @@ extends Node2D
 ## nome do modo à direita, texto de ação efêmero embaixo à esquerda e os overlays.
 ## Usa a fonte padrão do Godot até a Micro e a monogram chegarem (fatia 6).
 
-enum Overlay { NONE, PAUSED, GAME_OVER, VICTORY }
+enum Overlay { NONE, PAUSED, GAME_OVER, VICTORY, CONFIRM_RESTART }
 
 const HOLD_RECT := Rect2(160, 24, 56, 48)
 const NEXT_RECT := Rect2(424, 24, 72, 160)
@@ -12,12 +12,25 @@ const STATS_RIGHT := 216.0
 const ACTION_TOP := 270.0
 const ACTION_SECONDS := 1.5
 const LINE_NAMES := ["", "SIMPLES", "DUPLA", "TRIPLA", "QUADRA"]
+const MODE_NAMES := {
+	MatchConfig.Mode.MARATHON: "MARATONA", MatchConfig.Mode.SPRINT: "SPRINT",
+	MatchConfig.Mode.ULTRA: "ULTRA", MatchConfig.Mode.INFINITE: "INFINITO",
+}
+const GO_SECONDS := 0.5
+const COUNT_CENTER := Vector2(320, 170)
 
 var simulation: Simulation
-var mode_name := "MARATONA"
+var rules: Rules
+var mode := MatchConfig.Mode.MARATHON
 var overlay := Overlay.NONE
 ## Progresso de "segure R para reiniciar", de 0 a 1.
 var restart_progress := 0.0
+## Contagem de volta da pausa (3, 2, 1; 0 = nada), controlada pela tela.
+var resume_count := 0
+
+## Contagem de início vinda da Simulação: 3, 2, 1, 0 (GO) e há quanto tempo o GO apareceu.
+var _countdown := -1
+var _go_time := 0.0
 
 var _font: Font
 var _action_lines: Array = []
@@ -30,6 +43,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_action_time = maxf(0.0, _action_time - delta)
+	if _countdown == 0:
+		_go_time += delta
+		if _go_time >= GO_SECONDS:
+			_countdown = -1
 	queue_redraw()
 
 
@@ -37,6 +54,9 @@ func on_sim_events(_tick: int, events: Array[SimEvent]) -> void:
 	for e in events:
 		if e.type == SimEvent.LINES_CLEARED:
 			_show_action(e.data)
+		elif e.type == SimEvent.COUNTDOWN:
+			_countdown = e.data.n
+			_go_time = 0.0
 
 
 func _show_action(d: Dictionary) -> void:
@@ -88,21 +108,38 @@ func _draw() -> void:
 	BlockPainter.piece_centered(self, Vector2(NEXT_RECT.get_center().x, NEXT_RECT.position.y + 22), 16, next[0])
 	for i in range(1, next.size()):
 		BlockPainter.piece_centered(self, Vector2(NEXT_RECT.get_center().x, NEXT_RECT.position.y + 40 + i * 24), 8, next[i])
-	_text(Vector2(NEXT_RECT.position.x - 8, NEXT_RECT.end.y + 28), mode_name, 10, Palette.LABEL, HORIZONTAL_ALIGNMENT_CENTER, NEXT_RECT.size.x + 16)
+	_text(Vector2(NEXT_RECT.position.x - 8, NEXT_RECT.end.y + 28), MODE_NAMES[mode], 10, Palette.LABEL, HORIZONTAL_ALIGNMENT_CENTER, NEXT_RECT.size.x + 16)
 	_draw_stats()
 	_draw_action()
 	_draw_overlay()
+	_draw_countdown()
+
+
+static func _clock(ticks: int) -> String:
+	var seconds := ticks / 60
+	var centis := (ticks % 60) * 100 / 60
+	return "%d:%02d.%02d" % [seconds / 60, seconds % 60, centis]
+
+
+func _stats() -> Array:
+	var t := simulation.game_ticks()
+	var sim := simulation
+	match mode:
+		MatchConfig.Mode.SPRINT:
+			return [["RESTAM", str(maxi(0, rules.sprint_lines - sim.lines()))],
+				["PEÇAS", str(sim.pieces())], ["TEMPO", _clock(t)]]
+		MatchConfig.Mode.ULTRA:
+			return [["PONTOS", str(sim.score())], ["LINHAS", str(sim.lines())],
+				["TEMPO", _clock(maxi(0, rules.ultra_ticks - t))]]
+		MatchConfig.Mode.INFINITE:
+			return [["LINHAS", str(sim.lines())], ["PEÇAS", str(sim.pieces())],
+				["NÍVEL", str(sim.level())], ["TEMPO", _clock(t)]]
+	return [["PONTOS", str(sim.score())], ["NÍVEL", str(sim.level())],
+		["LINHAS", str(sim.lines())], ["TEMPO", _clock(t)]]
 
 
 func _draw_stats() -> void:
-	var seconds := simulation.tick() / 60
-	var centis := (simulation.tick() % 60) * 100 / 60
-	var stats := [
-		["PONTOS", str(simulation.score())],
-		["NÍVEL", str(simulation.level())],
-		["LINHAS", str(simulation.lines())],
-		["TEMPO", "%d:%02d.%02d" % [seconds / 60, seconds % 60, centis]],
-	]
+	var stats := _stats()
 	var y := 100.0
 	for s: Array in stats:
 		_text(Vector2(0, y), s[0], 8, Palette.LABEL, HORIZONTAL_ALIGNMENT_RIGHT, STATS_RIGHT)
@@ -125,17 +162,47 @@ func _draw_overlay() -> void:
 	if overlay == Overlay.NONE and restart_progress <= 0.0:
 		return
 	var title := ""
+	var detail := ""
+	var hint := "segure R para reiniciar"
 	match overlay:
 		Overlay.PAUSED:
 			title = "PAUSADO"
+			hint = "Esc para voltar" if mode == MatchConfig.Mode.INFINITE else hint
 		Overlay.GAME_OVER:
 			title = "FIM DE JOGO"
+			detail = "%d pontos" % simulation.score() if mode == MatchConfig.Mode.ULTRA else ""
 		Overlay.VICTORY:
-			title = "VITÓRIA!"
+			match mode:
+				MatchConfig.Mode.SPRINT:
+					title = "COMPLETO!"
+					detail = _clock(simulation.game_ticks())
+				MatchConfig.Mode.ULTRA:
+					title = "TEMPO!"
+					detail = "%d pontos" % simulation.score()
+				_:
+					title = "VITÓRIA!"
+		Overlay.CONFIRM_RESTART:
+			title = "REINICIAR?"
+			hint = "R confirma · Esc volta"
 	if overlay != Overlay.NONE:
-		var a := 0.92 if overlay == Overlay.PAUSED else 0.6
+		var a := 0.92 if overlay in [Overlay.PAUSED, Overlay.CONFIRM_RESTART] else 0.6
 		draw_rect(Rect2(BoardView.ORIGIN, Vector2(160, 320)), Color(Palette.BACKGROUND, a))
 		_text(Vector2(240, 170), title, 16, Palette.VALUE, HORIZONTAL_ALIGNMENT_CENTER, 160)
-		_text(Vector2(240, 196), "segure R para reiniciar", 8, Palette.LABEL, HORIZONTAL_ALIGNMENT_CENTER, 160)
+		if detail != "":
+			_text(Vector2(240, 192), detail, 12, Palette.VALUE, HORIZONTAL_ALIGNMENT_CENTER, 160)
+		_text(Vector2(240, 214), hint, 8, Palette.LABEL, HORIZONTAL_ALIGNMENT_CENTER, 160)
 	if restart_progress > 0.0:
 		draw_rect(Rect2(240, 348, 160 * restart_progress, 2), Palette.VALUE)
+
+
+## 3-2-1-GO do início (da Simulação) ou 3-2-1 da volta da pausa (da tela), no centro do Tabuleiro.
+func _draw_countdown() -> void:
+	var text := ""
+	if resume_count > 0:
+		text = str(resume_count)
+	elif _countdown > 0:
+		text = str(_countdown)
+	elif _countdown == 0:
+		text = "GO!"
+	if text != "":
+		_text(Vector2(COUNT_CENTER.x - 80, COUNT_CENTER.y), text, 32, Palette.VALUE, HORIZONTAL_ALIGNMENT_CENTER, 160)
