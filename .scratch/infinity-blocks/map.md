@@ -53,6 +53,7 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 
 ## Not yet specified
 
+_Nada. Toda a névoa virou ticket; resta a montagem do GDD._
 
 ## Out of scope
 
