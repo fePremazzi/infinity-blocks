@@ -1,7 +1,7 @@
 # Direção sonora e seleção de músicas e SFX
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 02, 07, 12, 14
 
 ## Question
