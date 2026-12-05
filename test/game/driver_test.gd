@@ -42,3 +42,18 @@ func test_paused_driver_does_not_step() -> void:
 	var before := driver.simulation.tick()
 	await _physics_frames(5)
 	assert_int(driver.simulation.tick()).is_equal(before)
+
+
+func test_records_every_tick_into_the_replay() -> void:
+	var sim := Simulation.new(12345, Rules.v1(), MatchConfig.new())
+	var replay := Replay.new(12345, 1, MatchConfig.new())
+	var driver: Driver = auto_free(Driver.new())
+	driver.start(sim, func() -> int: return Commands.HARD if sim.tick() % 2 == 1 else 0, replay)
+	add_child(driver)
+	await _physics_frames(20)
+	driver.paused = true
+
+	replay.final_hash = sim.state_hash()
+
+	assert_int(replay.total_ticks()).is_equal(sim.tick())
+	assert_bool(replay.verify(Rules.v1())).is_true()

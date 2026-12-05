@@ -352,11 +352,12 @@ func _top_out(events: Array[SimEvent], reason: String) -> void:
 ## Infinito: o Tabuleiro se dissolve inteiro e a Partida segue depois da espera.
 ## As linhas dissolvidas não contam.
 func _dissolve(events: Array[SimEvent], reason: String) -> void:
+	var cells := _board.to_bytes()
 	_board = Board.new()
 	_active = null
 	_spawn_wait = _rules.dissolve_ticks
 	_combo = Scoring.NO_COMBO
-	events.append(SimEvent.new(SimEvent.BOARD_DISSOLVED, {"reason": reason}))
+	events.append(SimEvent.new(SimEvent.BOARD_DISSOLVED, {"reason": reason, "cells": cells}))
 
 
 func _fill_queue() -> void:
