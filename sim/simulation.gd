@@ -165,6 +165,14 @@ func game_ticks() -> int:
 	return maxi(0, _tick - _countdown_len)
 
 
+func rules_version() -> int:
+	return _rules.rules_version
+
+
+func config() -> MatchConfig:
+	return _config
+
+
 func pieces() -> int:
 	return _pieces
 
