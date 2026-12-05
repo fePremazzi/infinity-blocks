@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Rules" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sim/rules/rules.gd" id="1_rules"]
+
+[resource]
+script = ExtResource("1_rules")
+rules_version = 1
+kicks_jlstz = [[Vector2i(0, 0), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, -2), Vector2i(-1, -2)], [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, -2), Vector2i(1, -2)], [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, 2), Vector2i(1, 2)], [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, 2), Vector2i(1, 2)], [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, -2), Vector2i(1, -2)], [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, -2), Vector2i(-1, -2)], [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, 2), Vector2i(-1, 2)], [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, 2), Vector2i(-1, 2)]]
+kicks_i = [[Vector2i(0, 0), Vector2i(-2, 0), Vector2i(1, 0), Vector2i(-2, -1), Vector2i(1, 2)], [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(2, 0), Vector2i(-1, 2), Vector2i(2, -1)], [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(2, 0), Vector2i(-1, 2), Vector2i(2, -1)], [Vector2i(0, 0), Vector2i(2, 0), Vector2i(-1, 0), Vector2i(2, 1), Vector2i(-1, -2)], [Vector2i(0, 0), Vector2i(2, 0), Vector2i(-1, 0), Vector2i(2, 1), Vector2i(-1, -2)], [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-2, 0), Vector2i(1, -2), Vector2i(-2, 1)], [Vector2i(0, 0), Vector2i(1, 0), Vector2i(-2, 0), Vector2i(1, -2), Vector2i(-2, 1)], [Vector2i(0, 0), Vector2i(-2, 0), Vector2i(1, 0), Vector2i(-2, -1), Vector2i(1, 2)]]
+score_lines = PackedInt32Array(0, 100, 300, 500, 800)
+score_tspin = PackedInt32Array(400, 800, 1200, 1600)
+score_tspin_mini = PackedInt32Array(100, 200, 400)
+score_perfect_clear = PackedInt32Array(0, 800, 1200, 1800, 2000)
+score_perfect_clear_b2b_quad = 3200
+b2b_num = 3
+b2b_den = 2
+combo_points = 50
+gravity = PackedInt32Array(1093, 1378, 1769, 2311, 3076, 4169, 5759, 8107, 11635, 17027, 25416, 38709, 60169, 95484, 154743, 256187, 433425, 749597, 1310720, 1310720)
+are = 6
+lock_delay = 30
+lock_resets = 15
+line_clear_delay = 20
+lines_per_level = 10

@@ -18,4 +18,6 @@ while IFS= read -r file; do
 done < <(find sim game presentation ui autoload test -name '*.gd' 2>/dev/null | sort)
 [ "$status" -eq 0 ] || exit "$status"
 
-bash addons/gdUnit4/runtest.sh --godot_binary "$GODOT_BIN" --headless --ignoreHeadlessMode -a "${1:-res://test}" </dev/null
+# Um erro de runtime (por exemplo, método que não existe) também para no debugger;
+# o timeout transforma o travamento em falha (código 124).
+timeout "${TEST_TIMEOUT:-300}" bash addons/gdUnit4/runtest.sh --godot_binary "$GODOT_BIN" --headless --ignoreHeadlessMode -a "${1:-res://test}" </dev/null

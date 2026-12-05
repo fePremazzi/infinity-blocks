@@ -1,0 +1,35 @@
+class_name Rules
+extends Resource
+## Regras imutáveis de uma versão. Cada versão publicada fica congelada no seu .tres.
+## Tabelas de kick: índice = rotação_de_origem * 2 + (0 horário, 1 anti-horário); y para cima.
+
+@export var rules_version: int
+@export var kicks_jlstz: Array
+@export var kicks_i: Array
+
+
+static func v1() -> Rules:
+	return load("res://sim/rules/rules_v1.tres")
+
+## Pontuação (multiplicada pelo nível). Índice = linhas limpas.
+@export var score_lines: PackedInt32Array
+@export var score_tspin: PackedInt32Array
+@export var score_tspin_mini: PackedInt32Array
+@export var score_perfect_clear: PackedInt32Array
+@export var score_perfect_clear_b2b_quad: int
+## Back-to-Back como fração inteira: pontos * num / den.
+@export var b2b_num: int
+@export var b2b_den: int
+@export var combo_points: int
+
+## Gravidade em 1/65536 de linha por tick, índice = nível - 1. Vem de
+## (0,8 - (n-1)*0,007)^(n-1) s por linha, arredondada para cima e com teto de 20G.
+@export var gravity: PackedInt32Array
+
+## Tempos fixos, em ticks.
+@export var are: int
+@export var lock_delay: int
+@export var lock_resets: int
+@export var line_clear_delay: int
+## Linhas por nível (meta fixa).
+@export var lines_per_level: int
