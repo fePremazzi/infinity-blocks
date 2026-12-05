@@ -1,7 +1,7 @@
 # Fluxo de telas e menus
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 07, 08, 13
 
 ## Question
