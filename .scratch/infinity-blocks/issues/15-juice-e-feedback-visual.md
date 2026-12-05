@@ -1,7 +1,7 @@
 # Juice e feedback visual
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 07, 10, 11
 
 ## Question
