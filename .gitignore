@@ -4,3 +4,4 @@
 /reports/
 *.translation
 export_credentials.cfg
+.ci/
