@@ -16,6 +16,11 @@ var _active: ActivePiece = null
 var _level: int
 ## Fração de linha acumulada pela gravidade, em 1/65536.
 var _fall := 0
+var _score := 0
+## Comandos do tick anterior, para detectar o momento de apertar.
+var _prev_mask := 0
+## Ticks que faltam para a próxima Peça nascer (0 = nasce no próximo step).
+var _spawn_wait := 0
 
 
 func _init(seed_value: int, rules: Rules, config: MatchConfig) -> void:
@@ -26,14 +31,26 @@ func _init(seed_value: int, rules: Rules, config: MatchConfig) -> void:
 	_fill_queue()
 
 
-func step(_held_mask: int) -> Array[SimEvent]:
+func step(held_mask: int) -> Array[SimEvent]:
 	var events: Array[SimEvent] = []
+	var pressed := held_mask & ~_prev_mask
+	_prev_mask = held_mask
 	if _active == null:
-		_spawn(_queue.pop_front(), events)
-		_fill_queue()
+		if _spawn_wait > 0:
+			_spawn_wait -= 1
+		if _spawn_wait == 0:
+			_spawn(_queue.pop_front(), events)
+			_fill_queue()
+		return events
+	if pressed & Commands.HARD:
+		_hard_drop(events)
 		return events
 	_apply_gravity()
 	return events
+
+
+func score() -> int:
+	return _score
 
 
 func board() -> Board:
@@ -57,6 +74,23 @@ func _apply_gravity() -> void:
 			return
 		_active = below
 		_fall -= ONE_ROW
+
+
+func _hard_drop(events: Array[SimEvent]) -> void:
+	var rows := 0
+	while _board.fits(_active.moved(0, -1)):
+		_active = _active.moved(0, -1)
+		rows += 1
+	_score += 2 * rows
+	events.append(SimEvent.new(SimEvent.HARD_DROPPED, {"rows": rows}))
+	_lock(events)
+
+
+func _lock(events: Array[SimEvent]) -> void:
+	_board.place(_active)
+	events.append(SimEvent.new(SimEvent.LOCKED, {"kind": _active.kind}))
+	_active = null
+	_spawn_wait = _rules.are
 
 
 func _fill_queue() -> void:

@@ -81,3 +81,42 @@ func test_level_fifteen_falls_several_rows_per_tick() -> void:
 	sim.step(0)
 	_steps(sim, 3)
 	assert_int(sim.active_piece().y).is_equal(17 - 7)
+
+
+func _board_row(sim: Simulation, y: int) -> String:
+	var out := ""
+	for x in Board.WIDTH:
+		out += "." if sim.board().cell(x, y) == 0 else "X"
+	return out
+
+
+func test_hard_drop_locks_at_bottom_and_scores_two_per_row() -> void:
+	var sim := _sim()
+	sim.step(0)
+
+	var events := sim.step(Commands.HARD)
+
+	assert_array(_types(events)).contains([SimEvent.HARD_DROPPED, SimEvent.LOCKED])
+	assert_str(_board_row(sim, 0)).is_equal("...XXXX...")
+	assert_int(sim.score()).is_equal(2 * 19)
+	assert_object(sim.active_piece()).is_null()
+
+
+# ARE de 6 ticks entre travar e a próxima Peça nascer.
+func test_next_piece_spawns_after_are() -> void:
+	var sim := _sim()
+	sim.step(0)
+	sim.step(Commands.HARD)
+	_steps(sim, 5)
+	assert_object(sim.active_piece()).is_null()
+	var events := sim.step(0)
+	assert_array(_types(events)).contains([SimEvent.PIECE_SPAWNED])
+	assert_int(sim.active_piece().kind).is_equal(Piece.Kind.L)
+
+
+func test_holding_hard_drop_does_not_drop_the_next_piece() -> void:
+	var sim := _sim()
+	sim.step(0)
+	_steps(sim, 10, Commands.HARD)
+	assert_int(sim.active_piece().kind).is_equal(Piece.Kind.L)
+	assert_int(sim.score()).is_equal(2 * 19)

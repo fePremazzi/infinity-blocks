@@ -45,3 +45,9 @@ func fits(piece: ActivePiece) -> bool:
 		if not is_free(c.x, c.y):
 			return false
 	return true
+
+
+## Grava a Peça no Tabuleiro (tipo + 1 em cada célula).
+func place(piece: ActivePiece) -> void:
+	for c in piece.cells():
+		set_cell(c.x, c.y, piece.kind + 1)
