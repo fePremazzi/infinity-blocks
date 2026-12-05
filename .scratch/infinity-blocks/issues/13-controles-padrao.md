@@ -1,7 +1,7 @@
 # Controles padrão de teclado, mouse e controle de Xbox
 
 Type: grilling
-Status: open
+Status: claimed
 Blocked by: 08
 
 ## Question
