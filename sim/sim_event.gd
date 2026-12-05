@@ -3,9 +3,11 @@ extends RefCounted
 ## Algo que aconteceu num tick, para a Apresentação reagir. Não altera regras.
 ## BOARD_DISSOLVED: {reason} do top-out que o Infinito trocou pela dissolução e {cells}, o
 ## Tabuleiro de antes (Board.to_bytes) para a animação.
+## LINES_CLEARED também traz {sent} (Lixo mandado depois de cancelar) e {canceled}.
+## GARBAGE_INSERTED: {lines} que subiram por baixo.
 ## COUNTDOWN: {n} com 3, 2, 1 e 0 (GO, no tick em que nasce a primeira Peça).
 
-enum { PIECE_SPAWNED, MOVED, ROTATED, HELD, HARD_DROPPED, LOCKED, LINES_CLEARED, LEVEL_UP, TOP_OUT, MODE_FINISHED, COUNTDOWN, BOARD_DISSOLVED }
+enum { PIECE_SPAWNED, MOVED, ROTATED, HELD, HARD_DROPPED, LOCKED, LINES_CLEARED, LEVEL_UP, TOP_OUT, MODE_FINISHED, COUNTDOWN, BOARD_DISSOLVED, GARBAGE_INSERTED }
 
 var type: int
 var data: Dictionary

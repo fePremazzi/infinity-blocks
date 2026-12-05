@@ -10,6 +10,10 @@ const ONE_ROW := 65536
 var _rules: Rules
 var _config: MatchConfig
 var _bag: PieceBag
+## Fluxo de Lixo: separado do das Peças, então Lixo nunca muda a fila.
+var _garbage_prng: Prng
+## Ataques pendentes, do mais antigo ao mais novo: (linhas, coluna do buraco).
+var _pending: Array[Vector2i] = []
 var _queue: Array[int] = []
 var _board := Board.new()
 var _active: ActivePiece = null
@@ -55,7 +59,9 @@ func _init(seed_value: int, rules: Rules, config: MatchConfig) -> void:
 	_level = Modes.level_for(config, rules, 0)
 	if config.countdown and config.mode != MatchConfig.Mode.INFINITE:
 		_countdown_len = rules.countdown_ticks
-	_bag = PieceBag.new(RngStreams.from_seed(seed_value).pieces)
+	var streams := RngStreams.from_seed(seed_value)
+	_bag = PieceBag.new(streams.pieces)
+	_garbage_prng = streams.garbage
 	_fill_queue()
 
 
@@ -112,6 +118,20 @@ func _check_finished(events: Array[SimEvent]) -> bool:
 	_active = null
 	events.append(SimEvent.new(SimEvent.MODE_FINISHED, {"won": true}))
 	return true
+
+
+## Recebe um ataque de Lixo. Ele espera na fila até uma Peça travar sem limpar linha.
+func receive_garbage(lines: int) -> void:
+	if lines <= 0:
+		return
+	_pending.append(Vector2i(lines, _garbage_prng.next_below(Board.WIDTH)))
+
+
+func pending_garbage() -> int:
+	var total := 0
+	for attack in _pending:
+		total += attack.x
+	return total
 
 
 func hold_piece() -> int:
@@ -324,11 +344,18 @@ func _lock(events: Array[SimEvent]) -> void:
 	_b2b = award.b2b
 	_combo = award.combo
 	_spawn_wait = _rules.are
+	var sent := Garbage.lines_sent(_rules, cleared, tspin, b2b_applied, _combo, pc)
+	var canceled := _cancel_garbage(sent)
 	if cleared > 0 or tspin != TSpin.NONE:
 		events.append(SimEvent.new(SimEvent.LINES_CLEARED, {
 			"lines": cleared, "tspin": tspin, "b2b": b2b_applied,
 			"combo": _combo, "perfect_clear": pc, "points": award.points,
+			"sent": sent - canceled, "canceled": canceled,
 		}))
+	if cleared == 0 and not _pending.is_empty():
+		if not _insert_garbage(events):
+			_top_out(events, "garbage_out")
+			return
 	if cleared > 0:
 		_spawn_wait += _rules.line_clear_delay
 		_lines += cleared
@@ -347,6 +374,31 @@ func _top_out(events: Array[SimEvent], reason: String) -> void:
 	_topped_out = true
 	_active = null
 	events.append(SimEvent.new(SimEvent.TOP_OUT, {"reason": reason}))
+
+
+## Gasta as linhas mandadas no Lixo pendente, do ataque mais antigo. Devolve quanto cancelou.
+func _cancel_garbage(sent: int) -> int:
+	var canceled := 0
+	while sent > 0 and not _pending.is_empty():
+		var take := mini(sent, _pending[0].x)
+		sent -= take
+		canceled += take
+		_pending[0].x -= take
+		if _pending[0].x == 0:
+			_pending.pop_front()
+	return canceled
+
+
+## Todo o Lixo pendente sobe por baixo. Devolve false se empurrou blocos para fora do topo.
+func _insert_garbage(events: Array[SimEvent]) -> bool:
+	var fits := true
+	var total := 0
+	for attack in _pending:
+		fits = _board.insert_garbage(attack.x, attack.y) and fits
+		total += attack.x
+	_pending.clear()
+	events.append(SimEvent.new(SimEvent.GARBAGE_INSERTED, {"lines": total}))
+	return fits
 
 
 ## Infinito: o Tabuleiro se dissolve inteiro e a Partida segue depois da espera.
@@ -410,6 +462,8 @@ func snapshot() -> Dictionary:
 			"countdown": _config.countdown,
 		},
 		"bag": _bag.state(),
+		"garbage_prng": _garbage_prng.state(),
+		"pending": _flat_pending(),
 		"queue": _queue.duplicate(),
 		"board": _board.to_bytes(),
 		"active": [] if _active == null else [_active.kind, _active.rotation, _active.x, _active.y],
@@ -435,6 +489,11 @@ static func restore(snap: Dictionary, rules: Rules) -> Simulation:
 	config.countdown = c.countdown
 	var sim := Simulation.new(0, rules, config)
 	sim._bag = PieceBag.from_state(snap.bag)
+	var g: Array = snap.garbage_prng
+	sim._garbage_prng = Prng.from_state(g[0], g[1], g[2], g[3])
+	var pending: Array = snap.pending
+	for i in range(0, pending.size(), 2):
+		sim._pending.append(Vector2i(pending[i], pending[i + 1]))
 	sim._queue.assign(snap.queue)
 	sim._board = Board.from_bytes(snap.board)
 	var a: Array = snap.active
@@ -476,12 +535,22 @@ func state_hash() -> int:
 	for v: int in bag.prng:
 		out.put_64(v)
 	_put_list(out, bag.queue)
+	_put_list(out, snap.garbage_prng)
+	_put_list(out, snap.pending)
 	_put_list(out, snap.queue)
 	out.put_data(snap.board)
 	_put_list(out, snap.active)
 	for key: String in _INT_FIELDS:
 		out.put_64(int(snap[key]))
 	return Fnv.hash32(out.data_array)
+
+
+## Ataques pendentes como [linhas, buraco, linhas, buraco, ...].
+func _flat_pending() -> Array[int]:
+	var out: Array[int] = []
+	for attack in _pending:
+		out.append_array([attack.x, attack.y])
+	return out
 
 
 static func _put_list(out: StreamPeerBuffer, values: Array) -> void:

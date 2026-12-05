@@ -62,4 +62,4 @@ func test_golden_hash_for_seed_12345_and_the_script() -> void:
 	var sim := Simulation.new(SEED, rules, MatchConfig.new())
 	play(sim, 0, 1200)
 	assert_int(sim.pieces()).is_greater(15)
-	assert_int(sim.state_hash()).is_equal(3009354232)
+	assert_int(sim.state_hash()).is_equal(2038772086)

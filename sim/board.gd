@@ -1,9 +1,11 @@
 class_name Board
 extends RefCounted
-## Tabuleiro 10x40. A linha 0 é a de baixo. Cada célula guarda 0 (vazia) ou o tipo da Peça + 1.
+## Tabuleiro 10x40. A linha 0 é a de baixo. Cada célula guarda 0 (vazia), o tipo da Peça + 1
+## ou GARBAGE.
 
 const WIDTH := 10
 const HEIGHT := 40
+const GARBAGE := Piece.COUNT + 1
 
 var _cells := PackedByteArray()
 
@@ -93,3 +95,20 @@ static func from_bytes(bytes: PackedByteArray) -> Board:
 	var board := Board.new()
 	board._cells = bytes.duplicate()
 	return board
+
+
+## Sobe tudo `lines` linhas e preenche as de baixo com Lixo, deixando o buraco na coluna `hole`.
+## Devolve false se algum bloco foi empurrado para fora do topo (garbage out).
+func insert_garbage(lines: int, hole: int) -> bool:
+	var fits := true
+	for y in range(HEIGHT - lines, HEIGHT):
+		for x in WIDTH:
+			if _cells[y * WIDTH + x] != 0:
+				fits = false
+	for y in range(HEIGHT - 1, lines - 1, -1):
+		for x in WIDTH:
+			_cells[y * WIDTH + x] = _cells[(y - lines) * WIDTH + x]
+	for y in lines:
+		for x in WIDTH:
+			_cells[y * WIDTH + x] = 0 if x == hole else GARBAGE
+	return fits
