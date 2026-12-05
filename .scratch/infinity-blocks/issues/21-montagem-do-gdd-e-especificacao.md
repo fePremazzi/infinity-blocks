@@ -1,7 +1,7 @@
 # Montagem do GDD e da especificação técnica
 
 Type: task
-Status: open
+Status: claimed
 Blocked by: 01–20 (todos resolvidos)
 
 ## Question
