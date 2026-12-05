@@ -268,3 +268,36 @@ func test_reaching_a_lower_row_recharges_resets() -> void:
 	assert_object(sim.active_piece()).is_not_null()
 	sim.step(Commands.RIGHT)
 	assert_object(sim.active_piece()).is_null()
+
+
+func test_first_hold_stores_piece_and_spawns_next() -> void:
+	var sim := _sim()
+	sim.step(0)
+	assert_int(sim.hold_piece()).is_equal(-1)
+	var events := sim.step(Commands.HOLD)
+	assert_array(_types(events)).contains([SimEvent.HELD, SimEvent.PIECE_SPAWNED])
+	assert_int(sim.hold_piece()).is_equal(Piece.Kind.I)
+	assert_int(sim.active_piece().kind).is_equal(Piece.Kind.L)
+	assert_int(sim.active_piece().y).is_equal(18)
+
+
+func test_hold_is_blocked_until_the_piece_locks() -> void:
+	var sim := _sim()
+	sim.step(0)
+	_tap(sim, Commands.HOLD)
+	_tap(sim, Commands.HOLD)
+	assert_int(sim.active_piece().kind).is_equal(Piece.Kind.L)
+	assert_int(sim.hold_piece()).is_equal(Piece.Kind.I)
+
+
+func test_hold_after_lock_swaps_with_held_piece() -> void:
+	var sim := _sim()
+	sim.step(0)
+	_tap(sim, Commands.HOLD)
+	sim.step(Commands.HARD)
+	_steps(sim, 6)
+	assert_int(sim.active_piece().kind).is_equal(Piece.Kind.Z)
+	sim.step(Commands.HOLD)
+	assert_int(sim.active_piece().kind).is_equal(Piece.Kind.I)
+	assert_int(sim.active_piece().y).is_equal(17)
+	assert_int(sim.hold_piece()).is_equal(Piece.Kind.Z)

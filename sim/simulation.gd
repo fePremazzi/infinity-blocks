@@ -34,6 +34,9 @@ var _lock_ticks := 0
 var _resets_left := 0
 var _touched := false
 var _lowest_row := 0
+## Hold: tipo guardado (-1 vazio) e se pode usar de novo (volta ao travar).
+var _hold := -1
+var _hold_available := true
 
 
 func _init(seed_value: int, rules: Rules, config: MatchConfig) -> void:
@@ -56,6 +59,8 @@ func step(held_mask: int) -> Array[SimEvent]:
 			_spawn(_queue.pop_front(), events)
 			_fill_queue()
 		return events
+	if pressed & Commands.HOLD and _hold_available:
+		_do_hold(events)
 	if pressed & Commands.HARD:
 		_hard_drop(events)
 		return events
@@ -67,6 +72,10 @@ func step(held_mask: int) -> Array[SimEvent]:
 	_apply_gravity(held_mask & Commands.SOFT != 0)
 	_update_lock(events)
 	return events
+
+
+func hold_piece() -> int:
+	return _hold
 
 
 func score() -> int:
@@ -195,6 +204,20 @@ func _update_lock(events: Array[SimEvent]) -> void:
 		_lock(events)
 
 
+func _do_hold(events: Array[SimEvent]) -> void:
+	var current := _active.kind
+	_hold_available = false
+	events.append(SimEvent.new(SimEvent.HELD, {"kind": current}))
+	if _hold < 0:
+		_hold = current
+		_spawn(_queue.pop_front(), events)
+		_fill_queue()
+	else:
+		var out := _hold
+		_hold = current
+		_spawn(out, events)
+
+
 func _hard_drop(events: Array[SimEvent]) -> void:
 	var rows := 0
 	while _board.fits(_active.moved(0, -1)):
@@ -209,6 +232,7 @@ func _lock(events: Array[SimEvent]) -> void:
 	_board.place(_active)
 	events.append(SimEvent.new(SimEvent.LOCKED, {"kind": _active.kind}))
 	_active = null
+	_hold_available = true
 	_spawn_wait = _rules.are
 
 
