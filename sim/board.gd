@@ -81,3 +81,15 @@ func is_empty() -> bool:
 		if v != 0:
 			return false
 	return true
+
+
+## Cópia das células, linha 0 primeiro (WIDTH * HEIGHT bytes).
+func to_bytes() -> PackedByteArray:
+	return _cells.duplicate()
+
+
+static func from_bytes(bytes: PackedByteArray) -> Board:
+	assert(bytes.size() == WIDTH * HEIGHT, "Tabuleiro com tamanho errado")
+	var board := Board.new()
+	board._cells = bytes.duplicate()
+	return board

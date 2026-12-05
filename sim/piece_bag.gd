@@ -10,6 +10,18 @@ func _init(prng: Prng) -> void:
 	_prng = prng
 
 
+## Estado em tipos simples: o PRNG e o que sobrou do bag atual.
+func state() -> Dictionary:
+	return {"prng": _prng.state(), "queue": _queue.duplicate()}
+
+
+static func from_state(state: Dictionary) -> PieceBag:
+	var s: Array = state.prng
+	var bag := PieceBag.new(Prng.from_state(s[0], s[1], s[2], s[3]))
+	bag._queue.assign(state.queue)
+	return bag
+
+
 func next_piece() -> int:
 	if _queue.is_empty():
 		_refill()

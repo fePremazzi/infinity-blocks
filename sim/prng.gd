@@ -35,6 +35,10 @@ static func from_seed(seed: int) -> Prng:
 	return from_state(state[0], state[1], state[2], state[3])
 
 
+func state() -> Array[int]:
+	return [_s0, _s1, _s2, _s3]
+
+
 func next_u32() -> int:
 	var result := (_rotl((_s1 * 5) & MASK, 7) * 9) & MASK
 	var t := (_s1 << 9) & MASK

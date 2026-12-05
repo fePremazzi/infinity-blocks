@@ -35,3 +35,10 @@ static func v1() -> Rules:
 @export var lines_per_level: int
 ## Último nível da Maratona: completá-lo é a vitória.
 @export var marathon_last_level: int
+## Sprint: linhas para terminar. Ultra: duração em ticks a partir do GO.
+@export var sprint_lines: int
+@export var ultra_ticks: int
+## Contagem 3-2-1, em ticks (3 passos iguais). O GO coincide com o nascimento da primeira Peça.
+@export var countdown_ticks: int
+## Infinito: espera da dissolução do Tabuleiro, em ticks.
+@export var dissolve_ticks: int

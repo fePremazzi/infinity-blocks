@@ -1,8 +1,10 @@
 class_name SimEvent
 extends RefCounted
 ## Algo que aconteceu num tick, para a Apresentação reagir. Não altera regras.
+## BOARD_DISSOLVED: {reason} do top-out que o Infinito trocou pela dissolução.
+## COUNTDOWN: {n} com 3, 2, 1 e 0 (GO, no tick em que nasce a primeira Peça).
 
-enum { PIECE_SPAWNED, MOVED, ROTATED, HELD, HARD_DROPPED, LOCKED, LINES_CLEARED, LEVEL_UP, TOP_OUT, MODE_FINISHED }
+enum { PIECE_SPAWNED, MOVED, ROTATED, HELD, HARD_DROPPED, LOCKED, LINES_CLEARED, LEVEL_UP, TOP_OUT, MODE_FINISHED, COUNTDOWN, BOARD_DISSOLVED }
 
 var type: int
 var data: Dictionary
