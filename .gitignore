@@ -1,2 +1,6 @@
 .claude/worktrees/
 .godot/
+/build/
+/reports/
+*.translation
+export_credentials.cfg
