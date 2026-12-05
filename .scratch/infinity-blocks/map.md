@@ -44,6 +44,7 @@ Um **documento de design e uma especificação técnica completos** do Infinity 
 - [Catálogo de packs de música royalty-free licenciados para jogos](issues/14-catalogo-de-musica-royalty-free.md): Joel Steudler (licença perpétua, sem crédito) e Rodrigo Flores (CC BY, stems e versões sem bateria) no topo; rota gratuita com alkakrab e OpenGameArt CC0; SFX Kenney
 - [Direção sonora e seleção de músicas e SFX](issues/11-direcao-sonora-e-selecao-de-audio.md): synth espacial; 7 loops + 4 jingles; crossfade por Região, filtro + batimento no Perigo; pentatônica fixa; oragus (CC BY) como autor principal + CC0, seleção provisória por slot; Kenney + jsfxr; buses Master/Música/SFX
 - [Controles padrão de teclado, mouse e controle de Xbox](issues/13-controles-padrao.md): pausar/reiniciar viram ações de interface, não Comandos; teclado ←→↓, Espaço, X/↑, Z/Ctrl, C/Shift; Xbox direcional + A/X horário, B/Y anti-horário, LB/RB hold; vibração em eventos fortes; 2 binds por Comando com troca em conflito
+- [Juice e feedback visual](issues/15-juice-e-feedback-visual.md): sem hit-stop; limpeza em estilhaços de cristal em 20 ticks; partículas pixel-perfect só no Tabuleiro; tremor em px inteiros por evento; "Quadra" para 4 linhas; texto de ação de 1,5 s; Perigo com moldura pulsando em vermelho; flashes desligados viram mudanças de 1 tom
 
 ## Not yet specified
 
