@@ -15,11 +15,13 @@ config/version="0.0.0"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Infinity Blocks"
-run/main_scene="res://game/match_screen.tscn"
+run/main_scene="res://ui/splash.tscn"
 
 [autoload]
 
 InputDevices="*res://autoload/input_devices.gd"
+SaveStore="*res://autoload/save_store.gd"
+SceneRouter="*res://autoload/scene_router.gd"
 
 [display]
 

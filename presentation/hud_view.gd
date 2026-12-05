@@ -4,7 +4,7 @@ extends Node2D
 ## nome do modo à direita, texto de ação efêmero embaixo à esquerda e os overlays.
 ## Usa a fonte padrão do Godot até a Micro e a monogram chegarem (fatia 6).
 
-enum Overlay { NONE, PAUSED, GAME_OVER, VICTORY, CONFIRM_RESTART }
+enum Overlay { NONE, PAUSED, GAME_OVER, VICTORY, CONFIRM_RESTART, CONFIRM_QUIT }
 
 const HOLD_RECT := Rect2(160, 24, 56, 48)
 const NEXT_RECT := Rect2(424, 24, 72, 160)
@@ -25,6 +25,8 @@ var mode := MatchConfig.Mode.MARATHON
 var overlay := Overlay.NONE
 ## Progresso de "segure R para reiniciar", de 0 a 1.
 var restart_progress := 0.0
+## Esconde o hold e as próximas (pausa fora do Infinito).
+var concealed := false
 ## Contagem de volta da pausa (3, 2, 1; 0 = nada), controlada pela tela.
 var resume_count := 0
 
@@ -102,6 +104,9 @@ func _draw() -> void:
 	_panel(NEXT_RECT)
 	if simulation == null:
 		return
+	if concealed:
+		_draw_overlay()
+		return
 	if simulation.hold_piece() >= 0:
 		BlockPainter.piece_centered(self, HOLD_RECT.get_center(), 8, simulation.hold_piece())
 	var next := simulation.next_pieces(5)
@@ -163,11 +168,12 @@ func _draw_overlay() -> void:
 		return
 	var title := ""
 	var detail := ""
-	var hint := "segure R para reiniciar"
+	var hint := ""
 	match overlay:
 		Overlay.PAUSED:
 			title = "PAUSADO"
-			hint = "Esc para voltar" if mode == MatchConfig.Mode.INFINITE else hint
+		Overlay.CONFIRM_QUIT:
+			title = "SAIR DA PARTIDA?"
 		Overlay.GAME_OVER:
 			title = "FIM DE JOGO"
 			detail = "%d pontos" % simulation.score() if mode == MatchConfig.Mode.ULTRA else ""
@@ -185,12 +191,13 @@ func _draw_overlay() -> void:
 			title = "REINICIAR?"
 			hint = "R confirma · Esc volta"
 	if overlay != Overlay.NONE:
-		var a := 0.92 if overlay in [Overlay.PAUSED, Overlay.CONFIRM_RESTART] else 0.6
+		var a := 0.92 if overlay in [Overlay.PAUSED, Overlay.CONFIRM_RESTART, Overlay.CONFIRM_QUIT] else 0.6
 		draw_rect(Rect2(BoardView.ORIGIN, Vector2(160, 320)), Color(Palette.BACKGROUND, a))
 		_text(Vector2(240, 170), title, 16, Palette.VALUE, HORIZONTAL_ALIGNMENT_CENTER, 160)
 		if detail != "":
 			_text(Vector2(240, 192), detail, 12, Palette.VALUE, HORIZONTAL_ALIGNMENT_CENTER, 160)
-		_text(Vector2(240, 214), hint, 8, Palette.LABEL, HORIZONTAL_ALIGNMENT_CENTER, 160)
+		if hint != "":
+			_text(Vector2(240, 214), hint, 8, Palette.LABEL, HORIZONTAL_ALIGNMENT_CENTER, 160)
 	if restart_progress > 0.0:
 		draw_rect(Rect2(240, 348, 160 * restart_progress, 2), Palette.VALUE)
 
