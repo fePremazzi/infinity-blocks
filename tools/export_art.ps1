@@ -12,12 +12,18 @@ Set-Location $root
 if (-not $Aseprite) { $Aseprite = "C:\Program Files (x86)\Steam\steamapps\common\Aseprite\Aseprite.exe" }
 if (-not (Test-Path $Aseprite)) { throw "Aseprite não encontrado: defina -Aseprite ou ASEPRITE" }
 
-# Gerador -> fonte. Um arquivo retocado à mão sai daqui e passa a ser só editado no Aseprite.
-$generators = [ordered]@{
-    "tools/aseprite/gen/blocks.lua" = "art/pieces/blocks.aseprite"
-    "tools/aseprite/gen/frames.lua" = "art/frames/frames.aseprite"
-    "tools/aseprite/gen/micro.lua"  = "art/fonts/micro.aseprite"
-}
+# Gerador -> fonte (e parâmetros extras). Um arquivo retocado à mão sai daqui e passa a ser só
+# editado no Aseprite. Saída sem extensão é uma pasta: o gerador grava vários arquivos nela.
+$generators = @(
+    @("tools/aseprite/gen/blocks.lua", "art/pieces/blocks.aseprite"),
+    @("tools/aseprite/gen/frames.lua", "art/frames/frames.aseprite"),
+    @("tools/aseprite/gen/micro.lua", "art/fonts/micro.aseprite"),
+    @("tools/aseprite/gen/regions.lua", "art/regions"),
+    @("tools/aseprite/gen/logo.lua", "art/logo/logo.aseprite", "kind=logo"),
+    @("tools/aseprite/gen/logo.lua", "art/icons/icon.aseprite", "kind=icon")
+)
+# O ícone sai em 256x256 (desenhado em 64x64).
+$scales = @{ "icons" = 4 }
 # Pasta da fonte -> pasta exportada.
 $targets = @{ "pieces" = "assets/sprites"; "frames" = "assets/sprites"; "ui" = "assets/sprites"; "fonts" = "assets/fonts"; "icons" = "assets/icons"; "logo" = "assets/sprites"; "regions" = "assets/regions" }
 
@@ -29,11 +35,15 @@ function Invoke-Aseprite([string[]]$arguments) {
 }
 
 if (-not $NoGenerate) {
-    foreach ($gen in $generators.Keys) {
-        if (-not (Test-Path $gen)) { continue }
-        $out = Join-Path $root $generators[$gen]
-        New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
-        if ((Invoke-Aseprite @("-b", "--script-param", "out=$out", "--script", (Join-Path $root $gen))) -ne 0) { throw "falhou: $gen" }
+    foreach ($entry in $generators) {
+        $gen = $entry[0]
+        $out = Join-Path $root $entry[1]
+        $dir = if ([IO.Path]::GetExtension($out)) { Split-Path $out } else { $out }
+        New-Item -ItemType Directory -Force $dir | Out-Null
+        $arguments = @("-b", "--script-param", "out=$out")
+        foreach ($extra in ($entry | Select-Object -Skip 2)) { $arguments += @("--script-param", $extra) }
+        $arguments += @("--script", (Join-Path $root $gen))
+        if ((Invoke-Aseprite $arguments) -ne 0) { throw "falhou: $gen $($entry[1])" }
     }
 }
 
@@ -43,7 +53,13 @@ Get-ChildItem art -Recurse -Filter *.aseprite | Where-Object { $_.FullName -notm
     $folder = $rel.Split("/")[1]
     $dest = Join-Path $root ($targets[$folder] + "/" + $_.BaseName + ".png")
     New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
-    if ((Invoke-Aseprite @("-b", $_.FullName, "--save-as", $dest)) -ne 0) { throw "falhou: $rel" }
+    # Regiões: uma PNG por camada (<id>_far, <id>_mid, <id>_near) para o parallax.
+    $arguments = if ($folder -eq "regions") {
+        @("-b", "--split-layers", $_.FullName, "--save-as", ($targets[$folder] + "/" + $_.BaseName + "_{layer}.png"))
+    } elseif ($scales.ContainsKey($folder)) {
+        @("-b", $_.FullName, "--scale", "$($scales[$folder])", "--save-as", $dest)
+    } else { @("-b", $_.FullName, "--save-as", $dest) }
+    if ((Invoke-Aseprite $arguments) -ne 0) { throw "falhou: $rel" }
     $manifest[$rel] = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower()
     Write-Host "exportado $rel -> $dest"
 }

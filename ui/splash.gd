@@ -14,10 +14,7 @@ func _ready() -> void:
 		set_process_input(false)
 		SceneRouter.goto(SceneRouter.FIRST_BOOT)
 		return
-	UiKit.centered_column(self, [
-		UiKit.label("∞", 48, Palette.QUAD_TEXT),
-		UiKit.label("INFINITY BLOCKS", 24),
-	], 0)
+	UiKit.centered_column(self, [LogoView.make(2)], 0)
 
 
 func _process(delta: float) -> void:

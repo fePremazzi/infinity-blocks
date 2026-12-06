@@ -61,6 +61,7 @@ func _new_match() -> void:
 	add_child(_driver)
 	_board_view.simulation = sim
 	_board_view.concealed = false
+	_update_background(sim, true)
 	_hud.simulation = sim
 	_hud.mode = _config.mode
 	_hud.overlay = HudView.Overlay.NONE
@@ -72,6 +73,14 @@ func _new_match() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 
 
+## A Região acompanha o progresso; no Infinito, a constelação ∞ acende com as linhas.
+func _update_background(sim: Simulation, entering: bool) -> void:
+	Background.set_region(Regions.for_progress(_config.mode, sim.level(), sim.lines(), sim.game_ticks(), _rules), true)
+	Background.set_constellation(Regions.constellation_lit(sim.lines()) if _config.mode == M.INFINITE else 0)
+	if entering:
+		Background.pulse()
+
+
 ## A Partida em curso foi largada (reiniciar ou sair): só as Estatísticas contam.
 func _abandon() -> void:
 	var sim := _driver.simulation
@@ -81,7 +90,12 @@ func _abandon() -> void:
 
 func _on_sim_events(_tick: int, events: Array[SimEvent]) -> void:
 	_tally.on_events(events)
+	_update_background(_driver.simulation, false)
 	for e in events:
+		if e.type == SimEvent.LINES_CLEARED and e.data.lines > 0:
+			Background.pulse()
+		elif e.type == SimEvent.LEVEL_UP:
+			Background.glow()
 		if e.type == SimEvent.TOP_OUT:
 			_hud.overlay = HudView.Overlay.GAME_OVER
 			_end("GAME OVER")

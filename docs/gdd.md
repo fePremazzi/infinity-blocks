@@ -93,6 +93,8 @@ Fonte: [Ambientação e direção de arte](../.scratch/infinity-blocks/issues/07
 - **Regiões:**
   - Berçário Estelar, Cinturão de Anéis, Campo Fractal, Supernova e Horizonte de Eventos, mais a Deriva, exclusiva do Infinito.
   - Cada uma tem 3 camadas de parallax e muda com um "salto" de cerca de 1 s.
+  - Quando muda (fatia 6b): Maratona a cada 3 níveis; Sprint a cada 8 linhas; Ultra a cada 24 s; Infinito sempre na Deriva, com a constelação ∞ acendendo uma estrela a cada 5 linhas (40 no total).
+  - Os menus usam o Berçário, contínuo entre as telas; entrar e sair da Partida usa o salto.
 - **Interface:** estilo vitral/cristal. O estilo "HUD de nave espacial" foi rejeitado.
 - **Logo:** "INFINITY BLOCKS" com letras desenhadas à mão e o ∞ formado por blocos. O ∞ sozinho é o ícone.
 

@@ -93,7 +93,14 @@ func _panel(rect: Rect2) -> void:
 	draw_style_box(Frames.panel(), rect.grow(Frames.PANEL_BORDER))
 
 
+## Véus escuros atrás dos números e do texto de ação: o fundo rola e pode passar algo claro atrás.
+const STATS_VEIL := Rect2(144, 90, 80, 250)
+const MODE_VEIL := Rect2(416, 196, 88, 24)
+
+
 func _draw() -> void:
+	draw_rect(STATS_VEIL, Color(Palette.BACKGROUND, 0.7))
+	draw_rect(MODE_VEIL, Color(Palette.BACKGROUND, 0.7))
 	_panel(HOLD_RECT)
 	_panel(NEXT_RECT)
 	if simulation == null:
