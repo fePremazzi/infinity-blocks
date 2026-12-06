@@ -8,6 +8,7 @@ const BUSES := {"master_volume": "Master", "music_volume": "Music", "sfx_volume"
 
 var files := SaveFiles.new("user://")
 var data := GameSettings.new()
+var bindings := Bindings.defaults()
 var _fps: Label
 
 
@@ -19,7 +20,10 @@ func _ready() -> void:
 	_fps.add_theme_font_size_override("font_size", 8)
 	_fps.add_theme_color_override("font_color", Palette.LABEL)
 	add_child(_fps)
-	data = GameSettings.from_config(files.load_config(FILE))
+	var cfg := files.load_config(FILE)
+	data = GameSettings.from_config(cfg)
+	bindings = Bindings.from_config(cfg)
+	bindings.apply_to_input_map()
 	apply()
 
 
@@ -29,7 +33,9 @@ func _process(_delta: float) -> void:
 
 
 func save() -> void:
-	files.save_config(FILE, data.to_config())
+	var cfg := data.to_config()
+	bindings.to_config(cfg)
+	files.save_config(FILE, cfg)
 
 
 ## Leva tudo o que não é da Partida para o motor: idioma, volumes, janela, VSync e FPS.
