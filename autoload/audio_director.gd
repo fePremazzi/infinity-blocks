@@ -17,6 +17,7 @@ const HEARTBEAT_SECONDS := 1.0
 const SFX_VOICES := 12
 ## No máximo 2 vozes do som de mover ao mesmo tempo (ticket 11).
 const MOVE_VOICES := 2
+const QUIT_DELAY_SECONDS := 0.1
 
 var music_slot := ""
 var _music: Array[AudioStreamPlayer] = []
@@ -32,6 +33,7 @@ var _filter_tween: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false
 	for i in 2:
 		var p := AudioStreamPlayer.new()
 		p.bus = "Music"
@@ -48,6 +50,20 @@ func _ready() -> void:
 		_lowpass = AudioEffectLowPassFilter.new()
 		_lowpass.cutoff_hz = OPEN_HZ
 		AudioServer.add_bus_effect(bus, _lowpass)
+
+
+## Fechar o jogo passa por aqui (botão SAIR e o X da janela): para o áudio e espera a thread de
+## áudio largar as faixas antes de sair; sair com música tocando faz o Godot acusar recurso vazado.
+func quit_game() -> void:
+	for p in _music + _sfx:
+		p.stop()
+	await get_tree().create_timer(QUIT_DELAY_SECONDS, true, false, true).timeout
+	get_tree().quit()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_game()
 
 
 # --- Música ---------------------------------------------------------------------------------
