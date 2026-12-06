@@ -1,0 +1,52 @@
+﻿# Exporta a arte: (1) roda os geradores de tools/aseprite/gen, (2) exporta cada art/**/*.aseprite
+# para PNG em res://assets e (3) grava assets/art_manifest.json com o SHA-256 de cada fonte.
+# O resultado é commitado: o CI não tem Aseprite, só confere o manifesto.
+# Uso: powershell -File tools/export_art.ps1 [-Aseprite caminho\Aseprite.exe] [-NoGenerate]
+param(
+    [string]$Aseprite = $env:ASEPRITE,
+    [switch]$NoGenerate
+)
+$ErrorActionPreference = "Stop"
+$root = Split-Path -Parent $PSScriptRoot
+Set-Location $root
+if (-not $Aseprite) { $Aseprite = "C:\Program Files (x86)\Steam\steamapps\common\Aseprite\Aseprite.exe" }
+if (-not (Test-Path $Aseprite)) { throw "Aseprite não encontrado: defina -Aseprite ou ASEPRITE" }
+
+# Gerador -> fonte. Um arquivo retocado à mão sai daqui e passa a ser só editado no Aseprite.
+$generators = [ordered]@{
+    "tools/aseprite/gen/blocks.lua" = "art/pieces/blocks.aseprite"
+    "tools/aseprite/gen/frames.lua" = "art/frames/frames.aseprite"
+    "tools/aseprite/gen/micro.lua"  = "art/fonts/micro.aseprite"
+}
+# Pasta da fonte -> pasta exportada.
+$targets = @{ "pieces" = "assets/sprites"; "frames" = "assets/sprites"; "ui" = "assets/sprites"; "fonts" = "assets/fonts"; "icons" = "assets/icons"; "logo" = "assets/sprites"; "regions" = "assets/regions" }
+
+# Aseprite.exe é um programa de janela: o & do PowerShell não espera ele terminar.
+function Invoke-Aseprite([string[]]$arguments) {
+    $quoted = $arguments | ForEach-Object { if ($_ -match " ") { '"' + $_ + '"' } else { $_ } }
+    $p = Start-Process -FilePath $Aseprite -ArgumentList $quoted -Wait -PassThru -NoNewWindow
+    return $p.ExitCode
+}
+
+if (-not $NoGenerate) {
+    foreach ($gen in $generators.Keys) {
+        if (-not (Test-Path $gen)) { continue }
+        $out = Join-Path $root $generators[$gen]
+        New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
+        if ((Invoke-Aseprite @("-b", "--script-param", "out=$out", "--script", (Join-Path $root $gen))) -ne 0) { throw "falhou: $gen" }
+    }
+}
+
+$manifest = [ordered]@{}
+Get-ChildItem art -Recurse -Filter *.aseprite | Where-Object { $_.FullName -notmatch "\\prototypes\\" } | Sort-Object FullName | ForEach-Object {
+    $rel = (Resolve-Path -Relative $_.FullName).TrimStart(".", "\").Replace("\", "/")
+    $folder = $rel.Split("/")[1]
+    $dest = Join-Path $root ($targets[$folder] + "/" + $_.BaseName + ".png")
+    New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+    if ((Invoke-Aseprite @("-b", $_.FullName, "--save-as", $dest)) -ne 0) { throw "falhou: $rel" }
+    $manifest[$rel] = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower()
+    Write-Host "exportado $rel -> $dest"
+}
+$json = ($manifest | ConvertTo-Json) -replace "`r`n", "`n"
+[IO.File]::WriteAllText((Join-Path $root "assets/art_manifest.json"), $json + "`n", (New-Object Text.UTF8Encoding $false))
+Write-Host "manifesto: $($manifest.Count) arquivos"

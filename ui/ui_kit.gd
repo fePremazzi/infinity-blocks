@@ -6,6 +6,11 @@ const MODE_NAMES := {
 	MatchConfig.Mode.ULTRA: "ULTRA", MatchConfig.Mode.INFINITE: "INFINITO",
 }
 
+## Menus na monogram (CC0), só no tamanho nativo (16) ou no dobro (32, títulos).
+const MONOGRAM: Font = preload("res://assets/fonts/thirdparty/monogram-extended.ttf")
+const TEXT := 16
+const TITLE := 32
+
 static var _theme: Theme
 
 
@@ -13,33 +18,20 @@ static func theme() -> Theme:
 	if _theme != null:
 		return _theme
 	_theme = Theme.new()
-	_theme.default_font = ThemeDB.fallback_font
-	_theme.default_font_size = 12
-	var normal := _box(Color(Palette.BOARD_PANEL, 0.9), Palette.FRAME)
-	var focus := _box(Palette.FRAME, Palette.VALUE)
-	_theme.set_stylebox("normal", "Button", normal)
-	_theme.set_stylebox("hover", "Button", focus)
-	_theme.set_stylebox("pressed", "Button", focus)
-	_theme.set_stylebox("focus", "Button", _box(Color(0, 0, 0, 0), Palette.VALUE))
-	_theme.set_stylebox("disabled", "Button", _box(Color(Palette.BOARD_PANEL, 0.5), Palette.GRID))
+	_theme.default_font = MONOGRAM
+	_theme.default_font_size = TEXT
+	# Botões de vitral (Frames). O foco usa a peça clara; hover só desenha o mesmo foco.
+	_theme.set_stylebox("normal", "Button", Frames.button("normal"))
+	_theme.set_stylebox("hover", "Button", Frames.button("focus"))
+	_theme.set_stylebox("pressed", "Button", Frames.button("pressed"))
+	_theme.set_stylebox("focus", "Button", Frames.button("focus"))
+	_theme.set_stylebox("disabled", "Button", Frames.button("disabled"))
 	_theme.set_color("font_color", "Button", Palette.VALUE)
 	_theme.set_color("font_focus_color", "Button", Palette.VALUE)
 	_theme.set_color("font_hover_color", "Button", Palette.VALUE)
 	_theme.set_color("font_disabled_color", "Button", Palette.LABEL.darkened(0.3))
 	_theme.set_color("font_color", "Label", Palette.VALUE)
 	return _theme
-
-
-static func _box(fill: Color, border: Color) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = fill
-	box.border_color = border
-	box.set_border_width_all(1)
-	box.content_margin_left = 10
-	box.content_margin_right = 10
-	box.content_margin_top = 4
-	box.content_margin_bottom = 4
-	return box
 
 
 ## Prepara a raiz de uma tela: ocupa tudo, tema e fundo.
@@ -53,11 +45,17 @@ static func setup(root: Control) -> void:
 	root.add_child(bg)
 
 
+## A monogram só fica nítida em múltiplos inteiros: tamanhos de título (16 ou mais) viram ×2,
+## o resto ×1.
+static func pixel_size(size: int) -> int:
+	return TITLE if size >= 16 else TEXT
+
+
 static func label(text: String, size := 12, color := Palette.VALUE, align := HORIZONTAL_ALIGNMENT_CENTER) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.horizontal_alignment = align
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", pixel_size(size))
 	l.add_theme_color_override("font_color", color)
 	return l
 

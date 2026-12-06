@@ -45,6 +45,8 @@ var _capture: Array = []
 var _capture_left := 0.0
 var _slots := {}
 var _message: Label
+## Rodapé com as teclas; a aba Controles tem a própria linha de ajuda e não cabe com ele.
+var _footer: Label
 
 
 func _ready() -> void:
@@ -55,8 +57,8 @@ func _ready() -> void:
 	_header.alignment = BoxContainer.ALIGNMENT_CENTER
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 3)
-	UiKit.centered_column(self, [UiKit.label("OPÇÕES", 16), _header, Control.new(), _rows, Control.new(),
-		UiKit.label("◄ Q / LB    E / RB ►    ←/→ muda    Esc volta e salva", 8, Palette.LABEL)], 6)
+	_footer = UiKit.label("◀ Q / LB    E / RB ▶    ←/→ muda    Esc volta e salva", 8, Palette.LABEL)
+	UiKit.centered_column(self, [UiKit.label("OPÇÕES", 16), _header, Control.new(), _rows, Control.new(), _footer], 6)
 	_show_tab()
 
 
@@ -70,11 +72,11 @@ func _show_tab() -> void:
 		var tab := Button.new()
 		tab.text = _tabs[i]
 		tab.focus_mode = Control.FOCUS_NONE
-		tab.add_theme_font_size_override("font_size", 8)
 		tab.add_theme_color_override("font_color", Palette.VALUE if i == _tab else Palette.LABEL)
 		tab.pressed.connect(_switch_tab.bind(i - _tab))
 		_header.add_child(tab)
 	var first: Button = null
+	_footer.visible = _tabs[_tab] != "CONTROLES"
 	if _tabs[_tab] == "CONTROLES":
 		first = _value_row("device", "DISPOSITIVO")
 		_build_bindings()
@@ -88,7 +90,7 @@ func _show_tab() -> void:
 	first.grab_focus.call_deferred()
 
 
-## Linha "NOME  ◄ valor ►" que muda com ←/→.
+## Linha "NOME  ◀ valor ▶" que muda com ←/→.
 func _value_row(key: String, text: String) -> Button:
 	var b := UiKit.button(text, _change.bind(key, 1), ROW_WIDTH)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -116,7 +118,6 @@ func _build_bindings() -> void:
 		row.add_child(name_label)
 		for slot in Bindings.SLOTS:
 			var b := UiKit.button("", _start_capture.bind(action, slot), 96)
-			b.add_theme_font_size_override("font_size", 10)
 			b.set_meta("bind", [action, slot])
 			_slots[[action, slot]] = b
 			row.add_child(b)
@@ -221,9 +222,9 @@ func _restore_controls() -> void:
 func _refresh(key: String) -> void:
 	var value: Label = _buttons[key].get_node("Value")
 	if key == "device":
-		value.text = "◄ %s ►" % DEVICE_NAMES[_device]
+		value.text = "◀ %s ▶" % DEVICE_NAMES[_device]
 	else:
-		value.text = "◄ %s ►" % format_value(key, Settings.data.get_value(key))
+		value.text = "◀ %s ▶" % format_value(key, Settings.data.get_value(key))
 
 
 static func format_value(key: String, value: Variant) -> String:

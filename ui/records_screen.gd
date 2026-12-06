@@ -17,7 +17,7 @@ func _ready() -> void:
 	_body.add_theme_constant_override("h_separation", 18)
 	_body.add_theme_constant_override("v_separation", 2)
 	var column := UiKit.centered_column(self, [_header, _body, Control.new(),
-		UiKit.label("◄ Q / LB      E / RB ►      Esc volta", 8, Palette.LABEL)], 8)
+		UiKit.label("◀ Q / LB      E / RB ▶      Esc volta", 8, Palette.LABEL)], 8)
 	_body.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.custom_minimum_size = Vector2(420, 0)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

@@ -45,7 +45,7 @@ static func detect_language(system_language: String) -> String:
 func _refresh() -> void:
 	var lang: String = Settings.data.get_value("language")
 	var t: Dictionary = TEXT[lang]
-	_language.text = "%s: ◄ %s ►" % [t.language, OptionsPanel.LANGUAGES[lang]]
+	_language.text = "%s: ◀ %s ▶" % [t.language, OptionsPanel.LANGUAGES[lang]]
 	_title.text = WARNING[lang][0]
 	_warning.text = WARNING[lang][1]
 	_flashes.text = t.flashes_on if Settings.data.get_value("flashes") else t.flashes_off

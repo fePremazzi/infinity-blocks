@@ -17,7 +17,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_fps = Label.new()
 	_fps.position = Vector2(4, 2)
-	_fps.add_theme_font_size_override("font_size", 8)
+	_fps.add_theme_font_override("font", UiKit.MONOGRAM)
+	_fps.add_theme_font_size_override("font_size", UiKit.TEXT)
 	_fps.add_theme_color_override("font_color", Palette.LABEL)
 	add_child(_fps)
 	var cfg := files.load_config(FILE)
@@ -48,6 +49,7 @@ func apply() -> void:
 			AudioServer.set_bus_mute(bus, volume == 0)
 			AudioServer.set_bus_volume_db(bus, linear_to_db(volume / 100.0))
 	_fps.visible = data.get_value("show_fps")
+	BlockPainter.colorblind = data.get_value("colorblind")
 	if DisplayServer.get_name() == "headless":
 		return
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if data.get_value("vsync") else DisplayServer.VSYNC_DISABLED)

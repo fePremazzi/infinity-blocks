@@ -2,7 +2,7 @@ class_name HudView
 extends Node2D
 ## HUD placeholder (layout variante A): hold e estatísticas à esquerda, próximas Peças e
 ## nome do modo à direita, texto de ação efêmero embaixo à esquerda e os overlays.
-## Usa a fonte padrão do Godot até a Micro e a monogram chegarem (fatia 6).
+## Texto na Micro (só maiúsculas): ×1 nos rótulos, ×2 nos números e no texto de ação, ×3 na contagem.
 
 enum Overlay { NONE, PAUSED, GAME_OVER, VICTORY, CONFIRM_RESTART, CONFIRM_QUIT }
 
@@ -36,13 +36,15 @@ var next_count := 5
 var _countdown := -1
 var _go_time := 0.0
 
-var _font: Font
+const MICRO: Font = preload("res://assets/fonts/micro.png")
+## Tamanhos da Micro: a célula tem 8 px, então ×1 = 8, ×2 = 16 e ×3 = 24.
+const X1 := 8
+const X2 := 16
+const X3 := 24
+
+var _font: Font = MICRO
 var _action_lines: Array = []
 var _action_time := 0.0
-
-
-func _ready() -> void:
-	_font = ThemeDB.fallback_font
 
 
 func _process(delta: float) -> void:
@@ -88,17 +90,7 @@ func _text(pos: Vector2, text: String, size: int, color: Color, align := HORIZON
 
 func _panel(rect: Rect2) -> void:
 	draw_rect(rect, Palette.BOARD_PANEL)
-	var r := rect.grow(8)
-	var x := r.position.x
-	while x < r.end.x:
-		BlockPainter.frame_block(self, Vector2(x, r.position.y), 8)
-		BlockPainter.frame_block(self, Vector2(x, r.end.y - 8), 8)
-		x += 8
-	var y := r.position.y + 8
-	while y < r.end.y - 8:
-		BlockPainter.frame_block(self, Vector2(r.position.x, y), 8)
-		BlockPainter.frame_block(self, Vector2(r.end.x - 8, y), 8)
-		y += 8
+	draw_style_box(Frames.panel(), rect.grow(Frames.PANEL_BORDER))
 
 
 func _draw() -> void:
@@ -115,7 +107,7 @@ func _draw() -> void:
 	BlockPainter.piece_centered(self, Vector2(NEXT_RECT.get_center().x, NEXT_RECT.position.y + 22), 16, next[0])
 	for i in range(1, next.size()):
 		BlockPainter.piece_centered(self, Vector2(NEXT_RECT.get_center().x, NEXT_RECT.position.y + 42 + i * 22), 8, next[i])
-	_text(Vector2(NEXT_RECT.position.x - 8, NEXT_RECT.end.y + 28), MODE_NAMES[mode], 10, Palette.LABEL, HORIZONTAL_ALIGNMENT_CENTER, NEXT_RECT.size.x + 16)
+	_text(Vector2(NEXT_RECT.position.x - 8, NEXT_RECT.end.y + 28), MODE_NAMES[mode], X1, Palette.LABEL, HORIZONTAL_ALIGNMENT_CENTER, NEXT_RECT.size.x + 16)
 	_draw_stats()
 	_draw_action()
 	_draw_overlay()
@@ -149,8 +141,8 @@ func _draw_stats() -> void:
 	var stats := _stats()
 	var y := 100.0
 	for s: Array in stats:
-		_text(Vector2(0, y), s[0], 8, Palette.LABEL, HORIZONTAL_ALIGNMENT_RIGHT, STATS_RIGHT)
-		_text(Vector2(0, y + 16), s[1], 16, Palette.VALUE, HORIZONTAL_ALIGNMENT_RIGHT, STATS_RIGHT)
+		_text(Vector2(0, y), s[0], X1, Palette.LABEL, HORIZONTAL_ALIGNMENT_RIGHT, STATS_RIGHT)
+		_text(Vector2(0, y + 16), s[1], X2, Palette.VALUE, HORIZONTAL_ALIGNMENT_RIGHT, STATS_RIGHT)
 		y += 36.0
 
 
@@ -161,7 +153,7 @@ func _draw_action() -> void:
 	var y := ACTION_TOP
 	for line: Array in _action_lines:
 		var c: Color = line[1]
-		_text(Vector2(0, y), line[0], 12, Color(c, alpha), HORIZONTAL_ALIGNMENT_RIGHT, STATS_RIGHT)
+		_text(Vector2(0, y), line[0], X2, Color(c, alpha), HORIZONTAL_ALIGNMENT_RIGHT, STATS_RIGHT)
 		y += 16.0
 
 
@@ -178,7 +170,7 @@ func _draw_overlay() -> void:
 			title = "SAIR DA PARTIDA?"
 		Overlay.GAME_OVER:
 			title = "FIM DE JOGO"
-			detail = "%d pontos" % simulation.score() if mode == MatchConfig.Mode.ULTRA else ""
+			detail = "%d PONTOS" % simulation.score() if mode == MatchConfig.Mode.ULTRA else ""
 		Overlay.VICTORY:
 			match mode:
 				MatchConfig.Mode.SPRINT:
@@ -186,20 +178,20 @@ func _draw_overlay() -> void:
 					detail = _clock(simulation.game_ticks())
 				MatchConfig.Mode.ULTRA:
 					title = "TEMPO!"
-					detail = "%d pontos" % simulation.score()
+					detail = "%d PONTOS" % simulation.score()
 				_:
 					title = "VITÓRIA!"
 		Overlay.CONFIRM_RESTART:
 			title = "REINICIAR?"
-			hint = "R confirma · Esc volta"
+			hint = "R CONFIRMA - ESC VOLTA"
 	if overlay != Overlay.NONE:
 		var a := 0.92 if overlay in [Overlay.PAUSED, Overlay.CONFIRM_RESTART, Overlay.CONFIRM_QUIT] else 0.6
 		draw_rect(Rect2(BoardView.ORIGIN, Vector2(160, 320)), Color(Palette.BACKGROUND, a))
-		_text(Vector2(240, 170), title, 16, Palette.VALUE, HORIZONTAL_ALIGNMENT_CENTER, 160)
+		_text(Vector2(240, 170), title, X2, Palette.VALUE, HORIZONTAL_ALIGNMENT_CENTER, 160)
 		if detail != "":
-			_text(Vector2(240, 192), detail, 12, Palette.VALUE, HORIZONTAL_ALIGNMENT_CENTER, 160)
+			_text(Vector2(240, 192), detail, X2, Palette.VALUE, HORIZONTAL_ALIGNMENT_CENTER, 160)
 		if hint != "":
-			_text(Vector2(240, 214), hint, 8, Palette.LABEL, HORIZONTAL_ALIGNMENT_CENTER, 160)
+			_text(Vector2(240, 214), hint, X1, Palette.LABEL, HORIZONTAL_ALIGNMENT_CENTER, 160)
 	if restart_progress > 0.0:
 		draw_rect(Rect2(240, 348, 160 * restart_progress, 2), Palette.VALUE)
 
@@ -214,4 +206,4 @@ func _draw_countdown() -> void:
 	elif _countdown == 0:
 		text = "GO!"
 	if text != "":
-		_text(Vector2(COUNT_CENTER.x - 80, COUNT_CENTER.y), text, 32, Palette.VALUE, HORIZONTAL_ALIGNMENT_CENTER, 160)
+		_text(Vector2(COUNT_CENTER.x - 80, COUNT_CENTER.y), text, X3, Palette.VALUE, HORIZONTAL_ALIGNMENT_CENTER, 160)
