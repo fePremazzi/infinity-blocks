@@ -5,3 +5,15 @@
 *.translation
 export_credentials.cfg
 .ci/
+
+# Downloads de áudio: só os originais usados entram no repositório (ver tools/audio/convert.ps1).
+audio-src/**/*.zip
+audio-src/**/*.url
+audio-src/**/desktop.ini
+audio-src/**/*Metadata.png
+audio-src/music/oragus/*.wav
+!audio-src/music/oragus/Infinite_Space_LOOP.wav
+!audio-src/music/oragus/Deep_Space_Travel_LOOP.wav
+!audio-src/music/oragus/Mission_in_Space_LOOP.wav
+audio-src/music/abstraction/*.ogg
+!audio-src/music/abstraction/Week 6 - Never Miss FIRE.ogg

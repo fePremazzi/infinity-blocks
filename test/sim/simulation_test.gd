@@ -406,3 +406,23 @@ func test_successful_move_emits_moved_and_wall_does_not() -> void:
 	assert_array(_types(sim.step(Commands.LEFT))).contains([SimEvent.MOVED])
 	_steps(sim, 10, Commands.LEFT)
 	assert_array(_types(sim.step(Commands.LEFT))).not_contains([SimEvent.MOVED])
+
+
+# A Apresentação precisa saber quais linhas saíram e o que havia nelas (para os estilhaços).
+func test_line_clear_reports_rows_and_their_cells() -> void:
+	var sim := _sim()
+
+	var cleared := _find(_play_single(sim), SimEvent.LINES_CLEARED)
+
+	assert_array(cleared.data.rows).is_equal([0])
+	assert_array(cleared.data.cells).is_equal([[1, 1, 1, 1, 7, 7, 7, 3, 3, 3]])
+
+
+func test_lock_progress_goes_from_zero_to_one_while_resting_on_the_floor() -> void:
+	var sim := _sim(_instant_soft())
+	sim.step(0)
+	assert_float(sim.lock_progress()).is_equal(0.0)
+	sim.step(Commands.SOFT)
+	_steps(sim, 15, Commands.SOFT)
+	assert_float(sim.lock_progress()).is_greater(0.4)
+	assert_float(sim.lock_progress()).is_less(0.7)

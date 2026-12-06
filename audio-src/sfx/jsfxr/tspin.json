@@ -1,0 +1,11 @@
+{
+  "wave_type": 2,
+  "note": "D5",
+  "p_env_sustain": 0.06,
+  "p_env_decay": 0.22,
+  "p_vib_strength": 0.35,
+  "p_vib_speed": 0.6,
+  "p_pha_offset": 0.2,
+  "p_pha_ramp": -0.1,
+  "sound_vol": 0.4
+}

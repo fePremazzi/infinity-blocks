@@ -1,0 +1,21 @@
+{
+  "wave_type": 0,
+  "note": "C5",
+  "p_duty": 0.3,
+  "p_env_sustain": 0.14,
+  "p_env_decay": 0.34,
+  "p_env_punch": 0.4,
+  "p_arp_mod": 0.6079,
+  "p_arp_speed": 0.6,
+  "sound_vol": 0.44,
+  "layers": [
+    {
+      "wave_type": 2,
+      "note": "E5",
+      "p_env_sustain": 0.1,
+      "p_env_decay": 0.3,
+      "sound_vol": 0.3,
+      "delay": 0.05
+    }
+  ]
+}

@@ -75,7 +75,11 @@ func _new_match() -> void:
 
 ## A Região acompanha o progresso; no Infinito, a constelação ∞ acende com as linhas.
 func _update_background(sim: Simulation, entering: bool) -> void:
-	Background.set_region(Regions.for_progress(_config.mode, sim.level(), sim.lines(), sim.game_ticks(), _rules), true)
+	var region := Regions.for_progress(_config.mode, sim.level(), sim.lines(), sim.game_ticks(), _rules)
+	if region != Background.region and not entering:
+		AudioDirector.play("jump")
+	Background.set_region(region, true)
+	AudioDirector.music(region)
 	Background.set_constellation(Regions.constellation_lit(sim.lines()) if _config.mode == M.INFINITE else 0)
 	if entering:
 		Background.pulse()
@@ -90,6 +94,8 @@ func _abandon() -> void:
 
 func _on_sim_events(_tick: int, events: Array[SimEvent]) -> void:
 	_tally.on_events(events)
+	AudioDirector.on_sim_events(events)
+	AudioDirector.set_danger(not _ended and Danger.active(_driver.simulation.board()))
 	_update_background(_driver.simulation, false)
 	for e in events:
 		if e.type == SimEvent.LINES_CLEARED and e.data.lines > 0:
@@ -106,6 +112,7 @@ func _on_sim_events(_tick: int, events: Array[SimEvent]) -> void:
 
 func _end(title: String) -> void:
 	_ended = true
+	AudioDirector.set_danger(false)
 	_check_replay()
 	var saved := SaveStore.finish_match(_driver.simulation, _tally, _driver.replay)
 	await get_tree().create_timer(END_SECONDS).timeout
@@ -265,6 +272,7 @@ func _needs_confirmation() -> bool:
 
 func _pause() -> void:
 	_driver.paused = true
+	AudioDirector.set_paused(true)
 	_resume_left = 0.0
 	_hud.resume_count = 0
 	_hud.overlay = HudView.Overlay.PAUSED
@@ -277,6 +285,7 @@ func _pause() -> void:
 
 
 func _start_resume() -> void:
+	AudioDirector.set_paused(false)
 	_hud.overlay = HudView.Overlay.NONE
 	_board_view.concealed = false
 	_hud.concealed = false

@@ -185,6 +185,11 @@ func board() -> Board:
 	return _board
 
 
+## Quanto do lock delay já correu (0 a 1) com a Peça apoiada; a Apresentação escurece a Peça.
+func lock_progress() -> float:
+	return float(_lock_ticks) / _rules.lock_delay
+
+
 func active_piece() -> ActivePiece:
 	return _active
 
@@ -344,6 +349,8 @@ func _lock(events: Array[SimEvent]) -> void:
 	if _bottom_row(piece) >= SPAWN_ROW:
 		_top_out(events, "lock_out")
 		return
+	var rows := _board.full_rows()
+	var row_cells: Array = rows.map(func(y: int) -> Array[int]: return _board.row_cells(y))
 	var cleared := _board.clear_full_rows()
 	var pc := cleared > 0 and _board.is_empty()
 	var award := Scoring.award(_rules, cleared, tspin, pc, _level, _b2b, _combo)
@@ -359,6 +366,8 @@ func _lock(events: Array[SimEvent]) -> void:
 			"lines": cleared, "tspin": tspin, "b2b": b2b_applied,
 			"combo": _combo, "perfect_clear": pc, "points": award.points,
 			"sent": sent - canceled, "canceled": canceled,
+			# Só para a Apresentação (estilhaços): quais linhas saíram e o que havia nelas.
+			"rows": rows, "cells": row_cells,
 		}))
 	if cleared == 0 and not _pending.is_empty():
 		if not _insert_garbage(events):

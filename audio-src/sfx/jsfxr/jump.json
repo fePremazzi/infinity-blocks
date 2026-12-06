@@ -1,0 +1,14 @@
+{
+  "wave_type": 3,
+  "p_base_freq": 0.2,
+  "p_freq_ramp": 0.25,
+  "p_env_attack": 0.35,
+  "p_env_sustain": 0.2,
+  "p_env_decay": 0.45,
+  "p_lpf_freq": 0.25,
+  "p_lpf_ramp": 0.25,
+  "p_pha_offset": 0.2,
+  "p_pha_ramp": 0.1,
+  "sound_vol": 0.4,
+  "seed": 3
+}

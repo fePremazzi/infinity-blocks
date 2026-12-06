@@ -204,6 +204,28 @@ Rode o jogo numa janela 2× ou maior para ver os pixels.
 - [ ] **Ícone**: a janela e a barra de tarefas mostram o ∞ de blocos.
 - [ ] **Desempenho**: com FPS ligado, o jogo fica em 60 durante o salto.
 
+## Fatia 7a: áudio
+
+Use fone ou caixa de som. As escolhas de som e música são provisórias: anote em "Problemas encontrados" o que quiser trocar (o evento e, se quiser, outro arquivo da Kenney).
+
+- [ ] **Música do menu**: toca desde a Splash e **não recomeça** ao trocar de tela nos menus.
+- [ ] **Música por Região**: ao entrar na Partida e a cada troca de Região, a faixa troca com crossfade (~1 s), sem silêncio nem estalo; junto com o salto toca o som de "salto". Volta para a música do menu nos Resultados.
+- [ ] **Loop**: deixe uma faixa tocar até o fim (a da Supernova tem ~28 s); ela recomeça sem buraco.
+- [ ] **Peça**: mover, girar, hold, travar e queda instantânea têm som; na queda instantânea não toca o "travar" junto.
+- [ ] **Som de mover** (Opções › Áudio): desligado, mover fica mudo; segurar para os lados não vira uma metralhadora (no máximo 2 vozes).
+- [ ] **Limpezas**: 1, 2, 3 linhas e Quadra soam diferentes e cada vez maiores; T-Spin, T-Spin mini, B2B e Perfect Clear têm som próprio.
+- [ ] **Combo**: cada combo seguido sobe uma nota da escala (soa musical, não desafinado).
+- [ ] **Contagem**: 3-2-1 com bipes e GO! diferente.
+- [ ] **Subir de nível**: toca o som de nível.
+- [ ] **Perigo**: com blocos chegando perto do topo, a música fica abafada aos poucos e o batimento grave toca a cada 1 s; ao limpar e sair do Perigo, a música volta ao normal e o batimento para.
+- [ ] **Pausa**: a música abafa; ao retomar, volta. Na Pausa o batimento não toca.
+- [ ] **Jingles**: fim de jogo (topo), vitória (fim do Sprint/Ultra) e novo recorde nos Resultados.
+- [ ] **Infinito**: a dissolução do Tabuleiro tem som.
+- [ ] **Menus**: navegar, confirmar, voltar (Esc/B); ao abrir uma tela, o foco inicial não dispara o som de navegar.
+- [ ] **Volumes** (Opções › Áudio): Geral, Música e Efeitos mudam na hora e são salvos.
+- [ ] **Sair**: pelo SAIR do menu e pelo X da janela o jogo fecha sem erro no terminal ("resources still in use").
+- [ ] **Créditos**: aparecem as músicas (oragus com CC BY 4.0, yd, TinyWorlds, Abstraction) e os sons da Kenney.
+
 ---
 
 ## Problemas encontrados

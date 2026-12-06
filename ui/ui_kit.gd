@@ -12,6 +12,8 @@ const TEXT := 16
 const TITLE := 32
 
 static var _theme: Theme
+## Até quando (ms) a troca de foco fica em silêncio: a tela abrindo pega o foco sozinha.
+static var _quiet_until := 0
 
 
 static func theme() -> Theme:
@@ -42,6 +44,13 @@ static func setup(root: Control) -> void:
 	var background := root.get_node_or_null("/root/Background")
 	if background != null:
 		background.show_menu()
+	var audio := root.get_node_or_null("/root/AudioDirector")
+	if audio != null:
+		audio.set_danger(false)
+		audio.set_paused(false)
+		audio.music("menu")
+	# O foco inicial da tela não toca o som de navegar.
+	_quiet_until = Time.get_ticks_msec() + 150
 	var bg := ColorRect.new()
 	bg.color = Color(Palette.BACKGROUND, 0.45)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -68,8 +77,12 @@ static func button(text: String, on_press: Callable, width := 160) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(width, 0)
+	b.pressed.connect(func() -> void: _sound("menu_confirm"))
 	b.pressed.connect(on_press)
 	b.mouse_entered.connect(b.grab_focus)
+	b.focus_entered.connect(func() -> void:
+		if Time.get_ticks_msec() > _quiet_until:
+			_sound("menu_move"))
 	return b
 
 
@@ -97,6 +110,14 @@ static func pps(pieces: int, ms: int) -> String:
 
 ## Clique direito volta, como Esc e B (ticket 13).
 static func is_back(event: InputEvent) -> bool:
-	if event.is_action_pressed("ui_cancel"):
-		return true
-	return event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT
+	var back: bool = event.is_action_pressed("ui_cancel") 		or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT)
+	if back:
+		_sound("menu_back")
+	return back
+
+
+static func _sound(id: String) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var audio := tree.root.get_node_or_null("AudioDirector") if tree != null else null
+	if audio != null:
+		audio.play(id)
