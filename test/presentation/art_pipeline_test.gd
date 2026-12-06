@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## Pipeline de assets (ticket 19): o manifesto confere que cada .aseprite foi reexportado, e todo
-## asset de terceiros (pastas thirdparty/) tem a sua linha no CREDITS.md.
+## asset de terceiros que vai no jogo (res://assets/**/thirdparty/) tem a sua linha no CREDITS.md.
+## Em art/**/thirdparty/ ficam o original e a licença, como prova; não vão no jogo.
 
 const MANIFEST := "res://assets/art_manifest.json"
 
@@ -39,9 +40,8 @@ func test_every_thirdparty_file_is_credited() -> void:
 	var credited := {}
 	for row: Dictionary in Credits.parse(FileAccess.get_file_as_string("res://CREDITS.md")):
 		credited[row.path] = true
-	for root in ["res://assets", "res://art"]:
-		for path in _files(root, []):
-			if not path.contains("/thirdparty/") or path.get_extension() in ["import", "uid"]:
-				continue
-			var rel := path.trim_prefix("res://")
-			assert_bool(credited.has(rel)).override_failure_message("%s sem linha no CREDITS.md" % rel).is_true()
+	for path in _files("res://assets", []):
+		if not path.contains("/thirdparty/") or path.get_extension() in ["import", "uid"]:
+			continue
+		var rel := path.trim_prefix("res://")
+		assert_bool(credited.has(rel)).override_failure_message("%s sem linha no CREDITS.md" % rel).is_true()

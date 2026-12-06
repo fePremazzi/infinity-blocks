@@ -145,7 +145,7 @@ Fontes:
 
 Fonte: [Fonte pixel e tipografia](../.scratch/infinity-blocks/issues/18-fonte-pixel-e-tipografia.md).
 
-- **Fontes:**
+- **Fontes:** (conferido na fatia 6a: a monogram-extended tem todos os acentos do PT-BR e ×, tamanho nativo 16; não tem ◄ ►, então os menus usam ◀ ▶)
   - **Micro:** fonte nossa, só maiúsculas em célula 3×7 com acentos. Usada no HUD e no texto de ação.
   - **monogram (CC0):** usada nos menus.
   - **Pixel Operator (CC0):** reserva.
@@ -239,7 +239,6 @@ Itens provisórios ou ainda não verificados. Não são decisões abertas: cada 
 |---|---|---|
 | Faixa final de cada slot de música | trocar só dentro da lista curta, de ouvido | [Direção sonora](../.scratch/infinity-blocks/issues/11-direcao-sonora-e-selecao-de-audio.md) |
 | Licença do alkakrab (reserva) | salvar PDF da página e confirmar por e-mail antes de usar | [Catálogo](../.scratch/infinity-blocks/issues/14-catalogo-de-musica-royalty-free.md) |
-| Acentos e tamanho nativo da monogram | teste de cobertura; se faltar, desenhar o caractere ou trocar para a Pixel Operator | [Fonte pixel](../.scratch/infinity-blocks/issues/18-fonte-pixel-e-tipografia.md) |
 | rcedit em CI headless; `--import` num checkout limpo | validar no primeiro `release.yml` | [Exportação](../.scratch/infinity-blocks/issues/06-distribuicao-itch-io.md) |
 | Nomes e cores das Regiões | podem mudar depois da arte final | [Direção de arte](../.scratch/infinity-blocks/issues/07-ambientacao-e-direcao-de-arte.md) |
 | Editor e templates Godot padrão | instalar antes do primeiro commit de código | [Arquitetura](../.scratch/infinity-blocks/issues/09-arquitetura-do-jogo.md) |

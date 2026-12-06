@@ -37,7 +37,7 @@ func _refresh() -> void:
 		var text: String = "%s  ·  %s" % [UiKit.MODE_NAMES[mode], RULE_TEXT[mode]]
 		if levels.has(mode):
 			var word := "NÍVEL" if mode == M.MARATHON else "VELOCIDADE"
-			text += "\n%s ◄ %d ►" % [word, levels[mode]]
+			text += "\n%s ◀ %d ▶" % [word, levels[mode]]
 		var best := _best_text(mode)
 		if best != "":
 			text += "\nRECORDE: " + best

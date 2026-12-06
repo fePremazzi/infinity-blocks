@@ -172,6 +172,23 @@ Em Opções › CONTROLES. Ao terminar, use RESTAURAR PADRÃO em cada dispositiv
 - [ ] **Arquivo quebrado**: com o jogo fechado, ponha `hold=[4194305, -1]` (Esc) em `[bindings_keyboard]` — o teclado volta ao padrão inteiro; o controle fica como estava.
 - [ ] RESTAURAR PADRÃO DO TECLADO só mexe no teclado (e na vibração).
 
+## Fatia 6a: arte do jogo e fontes
+
+Rode o jogo numa janela 2× ou maior para ver os pixels.
+
+- [ ] **Peças**: cada tipo tem a cor do gênero (I ciano, O amarelo, T roxo, S verde, Z vermelho, J azul, L laranja), com contorno, luz em cima à esquerda, sombra embaixo à direita e brilho branco.
+- [ ] **Hold e próximas**: as Peças pequenas (8 px) aparecem nítidas, sem borrão.
+- [ ] **Ghost**: só o contorno de 1 px na cor da Peça.
+- [ ] **Lixo** (só aparece no versus/testes): cinza, sem brilho de cor.
+- [ ] **Moldura do Tabuleiro**: cristal de 16 px nas laterais e embaixo, sem borda em cima; as facetas diagonais se repetem sem emenda visível.
+- [ ] **Painéis** do hold e das próximas com moldura de 8 px.
+- [ ] **HUD na Micro**: rótulos pequenos (PONTOS, NÍVEL…), números grandes, NÍVEL com acento, tempo com `:` e `.`; texto de ação (QUADRA, T-SPIN…) em ×2; contagem 3-2-1-GO! em ×3.
+- [ ] **Modo daltônico** (Opções › Acessibilidade): I barra, O quadrado vazado, T triângulo, S `/`, Z `\`, J ponto, L `+`; no hold e nas próximas não aparece (são 8 px); desligar tira na hora.
+- [ ] **Menus na monogram**: textos nítidos (sem antialiasing), acentos certos (OPÇÕES, CRÉDITOS, ESTATÍSTICAS, á é í ó ú ã õ ç no aviso do primeiro boot), setas ◀ ▶ nas Opções e na Seleção de modo.
+- [ ] **Botões de vitral**: normal, em foco (borda branca), pressionado (azul) e desabilitado (apagado).
+- [ ] **Escala**: em 1×, 2× e 3× nada fica borrado nem com pixels de tamanhos diferentes.
+- [ ] **Créditos** mostram a linha da monogram (Vinícius Menézio, CC0).
+
 ---
 
 ## Problemas encontrados

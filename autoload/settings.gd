@@ -17,7 +17,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_fps = Label.new()
 	_fps.position = Vector2(4, 2)
-	_fps.add_theme_font_size_override("font_size", 8)
+	_fps.add_theme_font_override("font", UiKit.MONOGRAM)
+	_fps.add_theme_font_size_override("font_size", UiKit.TEXT)
 	_fps.add_theme_color_override("font_color", Palette.LABEL)
 	add_child(_fps)
 	var cfg := files.load_config(FILE)
