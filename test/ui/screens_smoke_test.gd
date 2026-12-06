@@ -67,3 +67,15 @@ func test_options_value_text() -> void:
 	assert_str(OptionsPanel.format_value("soft_drop", 20)).is_equal("×20")
 	assert_str(OptionsPanel.format_value("scale", 0)).is_equal("AUTO")
 	assert_str(OptionsPanel.format_value("ghost", false)).is_equal("DESLIGADO")
+
+
+func test_controls_tab_shows_two_slots_per_command_for_each_device() -> void:
+	var screen := await _open(SceneRouter.OPTIONS)
+	var panel: OptionsPanel = screen.get_child(0)
+	panel._switch_tab(1)
+	await get_tree().process_frame
+	assert_int(panel._slots.size()).is_equal(Bindings.ACTIONS.size() * Bindings.SLOTS)
+	assert_str(panel._slots[["hard_drop", 0]].text).is_equal(Bindings.name_of(Bindings.Device.KEYBOARD, Settings.bindings.get_bind("hard_drop", Bindings.Device.KEYBOARD, 0)))
+	panel._change("device", 1)
+	await get_tree().process_frame
+	assert_str(panel._slots[["rotate_cw", 0]].text).is_equal(Bindings.name_of(Bindings.Device.JOYPAD, Settings.bindings.get_bind("rotate_cw", Bindings.Device.JOYPAD, 0)))

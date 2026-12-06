@@ -151,6 +151,27 @@ Para ver o primeiro boot de novo: feche o jogo e apague `%APPDATA%\Infinity Bloc
 - [ ] Esc / B volta ao Menu com o foco em CRÉDITOS.
 - [ ] Quando houver assets no `CREDITS.md` (fatias 6–7), cada linha aparece como "Asset — Autor" e "Uso · Licença · URL".
 
+## Fatia 5c: remapeamento
+
+Em Opções › CONTROLES. Ao terminar, use RESTAURAR PADRÃO em cada dispositivo para voltar ao normal.
+
+- [ ] DISPOSITIVO ◄ TECLADO ► / CONTROLE troca a tabela; cada Comando mostra 2 slots (vazio = `—`).
+- [ ] **Capturar**: Enter/A num slot mostra `…` e "PRESSIONE UMA TECLA…"; a próxima tecla vira o bind.
+  Enquanto captura, as setas não movem o foco (viram o bind, se for o que você apertou).
+- [ ] **Cancelar**: Esc (ou Menu no controle) cancela; sem apertar nada por 5 s aparece TEMPO ESGOTADO.
+- [ ] **Troca**: ponha Z em GIRAR HORÁRIO — aparece "TROCADO COM GIRAR ANTI-HORÁRIO" e o X vai para lá.
+- [ ] **Recusa**: Enter, Backspace ou Esc em qualquer slot → TECLA RESERVADA; Menu no controle também.
+- [ ] **Sem tecla nenhuma**: Espaço no 2º slot (vazio) do SOFT DROP → "O COMANDO FICARIA SEM TECLA" (o HARD DROP só tem Espaço).
+- [ ] **Limpar**: Delete (ou X no controle) num slot limpa; no último bind de um Comando, recusa.
+- [ ] **Controle**: com um controle de Xbox, capture LT/RT (gatilhos), L3, botões e direcional; os nomes aparecem (LT, RT, L3, ↑…).
+  Botões do controle não contam quando o dispositivo é TECLADO, e vice-versa.
+- [ ] **Vale na Partida**: depois de remapear, numa Partida nova as teclas novas funcionam e as antigas não.
+- [ ] **Teclado e controle juntos** continuam funcionando na mesma Partida.
+- [ ] **Esc ainda pausa** e **Menu ainda pausa**, mesmo depois de remapear tudo.
+- [ ] **Persistência**: feche e abra o jogo — os binds continuam. No `settings.cfg` aparecem `[bindings_keyboard]` e `[bindings_joypad]`.
+- [ ] **Arquivo quebrado**: com o jogo fechado, ponha `hold=[4194305, -1]` (Esc) em `[bindings_keyboard]` — o teclado volta ao padrão inteiro; o controle fica como estava.
+- [ ] RESTAURAR PADRÃO DO TECLADO só mexe no teclado (e na vibração).
+
 ---
 
 ## Problemas encontrados
