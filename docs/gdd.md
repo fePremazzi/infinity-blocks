@@ -88,7 +88,7 @@ Fonte: [Ambientação e direção de arte](../.scratch/infinity-blocks/issues/07
 - **Paleta:** Endesga 32, com ajustes no T (roxo mais frio) e no J (azul mais claro). Os ajustes vêm do [Layout da tela de jogo](../.scratch/infinity-blocks/issues/10-layout-da-tela-de-jogo.md).
 - **Bloco:** gema de 16 px com contorno, 3 tons e brilho. No hold e no preview, o bloco tem 8 px.
 - **Cores das Peças:** seguem a convenção do gênero e são fixas em todas as Regiões.
-- **Modo daltônico:** um símbolo de 4 a 6 px no centro de cada bloco. Os símbolos do S, do Z e do L ainda precisam ser refinados.
+- **Modo daltônico:** um símbolo de 6 px no centro de cada bloco, na cor do contorno da Peça: I barra vertical, O quadrado vazado, T triângulo, S diagonal `/`, Z diagonal `\`, J ponto, L `+`. O Lixo não tem símbolo. Aprovado na fatia 6a (2026-12-06).
 - **Ghost:** contorno de 1 px na cor da Peça.
 - **Regiões:**
   - Berçário Estelar, Cinturão de Anéis, Campo Fractal, Supernova e Horizonte de Eventos, mais a Deriva, exclusiva do Infinito.
@@ -241,7 +241,6 @@ Itens provisórios ou ainda não verificados. Não são decisões abertas: cada 
 | Licença do alkakrab (reserva) | salvar PDF da página e confirmar por e-mail antes de usar | [Catálogo](../.scratch/infinity-blocks/issues/14-catalogo-de-musica-royalty-free.md) |
 | Acentos e tamanho nativo da monogram | teste de cobertura; se faltar, desenhar o caractere ou trocar para a Pixel Operator | [Fonte pixel](../.scratch/infinity-blocks/issues/18-fonte-pixel-e-tipografia.md) |
 | rcedit em CI headless; `--import` num checkout limpo | validar no primeiro `release.yml` | [Exportação](../.scratch/infinity-blocks/issues/06-distribuicao-itch-io.md) |
-| Símbolos daltônicos do S, do Z e do L | refinar na produção da arte | [Layout](../.scratch/infinity-blocks/issues/10-layout-da-tela-de-jogo.md) |
 | Nomes e cores das Regiões | podem mudar depois da arte final | [Direção de arte](../.scratch/infinity-blocks/issues/07-ambientacao-e-direcao-de-arte.md) |
 | Editor e templates Godot padrão | instalar antes do primeiro commit de código | [Arquitetura](../.scratch/infinity-blocks/issues/09-arquitetura-do-jogo.md) |
 | `CREDITS.md` dentro do `.pck` | o preset de exportação inclui `CREDITS.md` no `include_filter` (a tela de Créditos lê `res://CREDITS.md`) | fatia 5b |
