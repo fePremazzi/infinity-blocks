@@ -12,6 +12,6 @@ func _ready() -> void:
 		"credits": UiKit.button("CRÉDITOS", func() -> void: SceneRouter.goto(SceneRouter.CREDITS)),
 		"quit": UiKit.button("SAIR", func() -> void: get_tree().quit()),
 	}
-	UiKit.centered_column(self, [UiKit.label("∞ INFINITY BLOCKS", 24), Control.new()] + buttons.values())
+	UiKit.centered_column(self, [LogoView.make(1), Control.new()] + buttons.values())
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	buttons.get(SceneRouter.params.get("focus", "play"), buttons.play).grab_focus()

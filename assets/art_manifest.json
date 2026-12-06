@@ -1,5 +1,13 @@
 {
     "art/fonts/micro.aseprite":  "3d721d8d19e873df9a17aedd02127c9df4606193f604d350b9b4d822de617bb5",
     "art/frames/frames.aseprite":  "b309d3011f8b8f04ab28571b05bb451c605a746c03964e1ed7e3a40505a1b5f7",
-    "art/pieces/blocks.aseprite":  "090d67660c7ad62fd3c26a298fca86a5db8b0e5bf17345105de9251cd4244bb5"
+    "art/icons/icon.aseprite":  "1804289741b610c5030f5d0c35a828e1c0abdbeb35cadb6667a97f3b9758aa73",
+    "art/logo/logo.aseprite":  "13b6147333a9086d9ec05d67ac29dca63a5351acdfdbbc31a0d65d0fdac6697b",
+    "art/pieces/blocks.aseprite":  "090d67660c7ad62fd3c26a298fca86a5db8b0e5bf17345105de9251cd4244bb5",
+    "art/regions/drift.aseprite":  "2d45f3cb906944ec2185fcb9d8baa52a34c4abf5953434be81d787ce135086b5",
+    "art/regions/fractal.aseprite":  "78ab5bda1ac4d74d7eaecb7a3607241b079a9c66c67c1ac10b19852f6ef71c20",
+    "art/regions/horizon.aseprite":  "bcfd5cdaea077f0e70000ced3e752d2720a6c9caa8c28d0ffe284bcbf403956f",
+    "art/regions/nursery.aseprite":  "39a2ddd498305212916f577c29269f05a93590aaa28f5e76b4deb75494b77f99",
+    "art/regions/rings.aseprite":  "fb30861c153c01bdf037611cf01d59ec38e4a6cbb304cc89a7ff51705cdfc00b",
+    "art/regions/supernova.aseprite":  "886c531249c3a84ca26fda15014cdbb8f89b8219ad93c0cf207a82a6190c4030"
 }

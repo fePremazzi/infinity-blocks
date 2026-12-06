@@ -34,12 +34,16 @@ static func theme() -> Theme:
 	return _theme
 
 
-## Prepara a raiz de uma tela: ocupa tudo, tema e fundo.
+## Prepara a raiz de uma tela de menu: ocupa tudo, tema, e um véu escuro sobre o fundo estrelado
+## (o Background volta para a Região dos menus, com o salto se vier de uma Partida).
 static func setup(root: Control) -> void:
 	root.theme = theme()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var background := root.get_node_or_null("/root/Background")
+	if background != null:
+		background.show_menu()
 	var bg := ColorRect.new()
-	bg.color = Palette.BACKGROUND
+	bg.color = Color(Palette.BACKGROUND, 0.45)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bg)

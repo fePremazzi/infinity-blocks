@@ -189,6 +189,21 @@ Rode o jogo numa janela 2× ou maior para ver os pixels.
 - [ ] **Escala**: em 1×, 2× e 3× nada fica borrado nem com pixels de tamanhos diferentes.
 - [ ] **Créditos** mostram a linha da monogram (Vinícius Menézio, CC0).
 
+## Fatia 6b: Regiões, logo e ícone
+
+- [ ] **Splash e Menu**: logo com o ∞ de gemas coloridas e "INFINITY BLOCKS" em degradê de cristal; estrelinhas piscam sobre o ∞.
+- [ ] **Fundo contínuo**: a nebulosa azul e lilás (Berçário) rola devagar em 3 camadas e **não recomeça** ao trocar de tela nos menus.
+- [ ] **Salto**: ao entrar numa Partida, as estrelas esticam em riscos e o fundo troca por um fade (~1 s); o jogo não pausa. Ao sair para os Resultados/Menu, salta de volta para o Berçário.
+- [ ] **Maratona**: começando nos níveis 1, 4, 7, 10 e 13 aparecem Berçário, Anéis (gigante gasoso), Fractal (verde-água), Supernova (explosão laranja) e Horizonte (buraco negro). Jogando, a Região troca sozinha a cada 3 níveis.
+- [ ] **Sprint**: troca a cada 8 linhas. **Ultra**: troca a cada 24 s.
+- [ ] **Infinito**: sempre a Deriva; a constelação ∞ acende uma estrela a cada 5 linhas (os laços aparecem dos dois lados do Tabuleiro).
+- [ ] **Reações**: ao limpar linha, a nebulosa acende rapidinho; ao subir de nível, o fundo brilha.
+- [ ] **Leitura do HUD**: mesmo com algo claro passando atrás (núcleo da Supernova, anel do buraco negro), os números do HUD e o nome do modo continuam legíveis.
+- [ ] **Fundo simples** (Opções › Acessibilidade): o fundo para de rolar e não reage.
+- [ ] **Flashes desligados**: o salto vira só um fade (sem riscos) e o brilho do nível fica bem fraco.
+- [ ] **Ícone**: a janela e a barra de tarefas mostram o ∞ de blocos.
+- [ ] **Desempenho**: com FPS ligado, o jogo fica em 60 durante o salto.
+
 ---
 
 ## Problemas encontrados

@@ -34,7 +34,7 @@ static func lines(rows: Array[Dictionary]) -> Array[Control]:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 340)
 	out.append(gap)
-	out.append(UiKit.label("∞ INFINITY BLOCKS", 24, Palette.QUAD_TEXT))
+	out.append(LogoView.make(2))
 	out.append(UiKit.label("UM JOGO DE " + AUTHOR.to_upper(), 12))
 	if not rows.is_empty():
 		out.append(UiKit.label(" ", 12))
