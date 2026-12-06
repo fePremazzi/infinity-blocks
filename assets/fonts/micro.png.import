@@ -1,0 +1,25 @@
+[remap]
+
+importer="font_data_image"
+type="FontFile"
+uid="uid://b1micr0f0nt01"
+path="res://.godot/imported/micro.png-edfce2f85832f8a5bd0c35241943de45.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/micro.png"
+dest_files=["res://.godot/imported/micro.png-edfce2f85832f8a5bd0c35241943de45.fontdata"]
+
+[params]
+
+character_ranges=PackedStringArray("32-32", "65-65", "66-66", "67-67", "68-68", "69-69", "70-70", "71-71", "72-72", "73-73", "74-74", "75-75", "76-76", "77-77", "78-78", "79-79", "80-80", "81-81", "82-82", "83-83", "84-84", "85-85", "86-86", "87-87", "88-88", "89-89", "90-90", "48-48", "49-49", "50-50", "51-51", "52-52", "53-53", "54-54", "55-55", "56-56", "57-57", "46-46", "44-44", "58-58", "59-59", "45-45", "43-43", "215-215", "47-47", "37-37", "35-35", "33-33", "63-63", "40-40", "41-41", "39-39", "8592-8592", "8594-8594", "8593-8593", "8595-8595", "9668-9668", "9658-9658", "193-193", "194-194", "195-195", "192-192", "201-201", "202-202", "205-205", "211-211", "212-212", "213-213", "218-218", "199-199")
+kerning_pairs=PackedStringArray()
+columns=16
+rows=5
+image_margin=Rect2i(0, 0, 0, 0)
+character_margin=Rect2i(0, 0, 0, 0)
+ascent=7
+descent=1
+fallbacks=[]
+compress=false
+scaling_mode=2

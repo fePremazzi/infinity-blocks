@@ -1,39 +1,50 @@
 class_name BlockPainter
-## Desenha blocos placeholder: contorno escuro de 1 px, 3 tons (luz em cima à esquerda, sombra
-## embaixo à direita) e um brilho. Também desenha o ghost e os blocos de moldura.
+## Desenha os blocos a partir do atlas assets/sprites/blocks.png (gerado por
+## tools/aseprite/gen/blocks.lua): uma linha por tipo (I O T S Z J L e Lixo) e 4 colunas de 16 px.
+## No modo daltônico, cada bloco ganha o símbolo do seu tipo no centro.
+
+const ATLAS_PATH := "res://assets/sprites/blocks.png"
+const ATLAS: Texture2D = preload(ATLAS_PATH)
+const BLOCK := 0
+const SMALL := 1
+const GHOST := 2
+const SYMBOL := 3
+const GARBAGE_ROW := 7
+const ROW_SIZE := 16
+
+## Opções › Acessibilidade › Modo daltônico (o Settings é lido por quem desenha).
+static var colorblind := false
+
+
+## Onde fica um bloco no atlas. `row` é o tipo da Peça (0–6) ou GARBAGE_ROW.
+static func region(row: int, variant: int) -> Rect2:
+	var size := 8 if variant == SMALL else ROW_SIZE
+	return Rect2(variant * ROW_SIZE, row * ROW_SIZE, size, size)
+
+
+## Linha do atlas para o valor guardado numa célula do Tabuleiro (tipo + 1 ou Board.GARBAGE).
+static func row_of_cell(value: int) -> int:
+	return GARBAGE_ROW if value == Board.GARBAGE else value - 1
 
 
 static func block(canvas: CanvasItem, pos: Vector2, size: int, kind: int) -> void:
-	_gem(canvas, pos, size, Palette.BASE[kind], Palette.light(kind), Palette.SHADE[kind])
+	_draw_row(canvas, pos, size, kind)
 
 
 ## Célula do Tabuleiro pelo valor guardado (tipo + 1 ou Board.GARBAGE).
 static func cell(canvas: CanvasItem, pos: Vector2, size: int, value: int) -> void:
-	if value == Board.GARBAGE:
-		_gem(canvas, pos, size, Palette.GARBAGE, Palette.GARBAGE.lightened(0.25), Palette.GARBAGE.darkened(0.35))
-	else:
-		block(canvas, pos, size, value - 1)
+	_draw_row(canvas, pos, size, row_of_cell(value))
 
 
-static func frame_block(canvas: CanvasItem, pos: Vector2, size: int) -> void:
-	_gem(canvas, pos, size, Palette.FRAME, Palette.FRAME.lightened(0.3), Palette.FRAME.darkened(0.4))
+static func _draw_row(canvas: CanvasItem, pos: Vector2, size: int, row: int) -> void:
+	var variant := SMALL if size < ROW_SIZE else BLOCK
+	canvas.draw_texture_rect_region(ATLAS, Rect2(pos, Vector2(size, size)), region(row, variant))
+	if colorblind and variant == BLOCK and row != GARBAGE_ROW:
+		canvas.draw_texture_rect_region(ATLAS, Rect2(pos, Vector2(size, size)), region(row, SYMBOL))
 
 
 static func ghost(canvas: CanvasItem, pos: Vector2, size: int, kind: int) -> void:
-	var r := Rect2(pos, Vector2(size, size))
-	canvas.draw_rect(r, Color(Palette.BASE[kind], 0.12))
-	canvas.draw_rect(r.grow(-0.5), Palette.BASE[kind], false, 1.0)
-
-
-static func _gem(canvas: CanvasItem, pos: Vector2, size: int, base: Color, hi: Color, lo: Color) -> void:
-	var s := float(size)
-	canvas.draw_rect(Rect2(pos, Vector2(s, s)), Palette.OUTLINE)
-	canvas.draw_rect(Rect2(pos + Vector2(1, 1), Vector2(s - 2, s - 2)), lo)
-	canvas.draw_rect(Rect2(pos + Vector2(1, 1), Vector2(s - 3, s - 3)), hi)
-	canvas.draw_rect(Rect2(pos + Vector2(2, 2), Vector2(s - 4, s - 4)), base)
-	if size >= 16:
-		canvas.draw_rect(Rect2(pos + Vector2(3, 3), Vector2(2, 2)), Color.WHITE)
-		canvas.draw_rect(Rect2(pos + Vector2(5, 3), Vector2(1, 1)), Color.WHITE)
+	canvas.draw_texture_rect_region(ATLAS, Rect2(pos, Vector2(size, size)), region(kind, GHOST))
 
 
 ## Peça inteira no estado de spawn, centrada em `center`, para hold e preview.

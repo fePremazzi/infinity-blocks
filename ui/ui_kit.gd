@@ -15,31 +15,18 @@ static func theme() -> Theme:
 	_theme = Theme.new()
 	_theme.default_font = ThemeDB.fallback_font
 	_theme.default_font_size = 12
-	var normal := _box(Color(Palette.BOARD_PANEL, 0.9), Palette.FRAME)
-	var focus := _box(Palette.FRAME, Palette.VALUE)
-	_theme.set_stylebox("normal", "Button", normal)
-	_theme.set_stylebox("hover", "Button", focus)
-	_theme.set_stylebox("pressed", "Button", focus)
-	_theme.set_stylebox("focus", "Button", _box(Color(0, 0, 0, 0), Palette.VALUE))
-	_theme.set_stylebox("disabled", "Button", _box(Color(Palette.BOARD_PANEL, 0.5), Palette.GRID))
+	# Botões de vitral (Frames). O foco usa a peça clara; hover só desenha o mesmo foco.
+	_theme.set_stylebox("normal", "Button", Frames.button("normal"))
+	_theme.set_stylebox("hover", "Button", Frames.button("focus"))
+	_theme.set_stylebox("pressed", "Button", Frames.button("pressed"))
+	_theme.set_stylebox("focus", "Button", Frames.button("focus"))
+	_theme.set_stylebox("disabled", "Button", Frames.button("disabled"))
 	_theme.set_color("font_color", "Button", Palette.VALUE)
 	_theme.set_color("font_focus_color", "Button", Palette.VALUE)
 	_theme.set_color("font_hover_color", "Button", Palette.VALUE)
 	_theme.set_color("font_disabled_color", "Button", Palette.LABEL.darkened(0.3))
 	_theme.set_color("font_color", "Label", Palette.VALUE)
 	return _theme
-
-
-static func _box(fill: Color, border: Color) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = fill
-	box.border_color = border
-	box.set_border_width_all(1)
-	box.content_margin_left = 10
-	box.content_margin_right = 10
-	box.content_margin_top = 4
-	box.content_margin_bottom = 4
-	return box
 
 
 ## Prepara a raiz de uma tela: ocupa tudo, tema e fundo.

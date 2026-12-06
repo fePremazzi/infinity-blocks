@@ -97,9 +97,7 @@ func _strip(x: int, value: int) -> void:
 	draw_rect(Rect2(ORIGIN + Vector2(x * CELL, -STRIP), Vector2(CELL, STRIP)), color)
 
 
+## Moldura de cristal: laterais e fundo de 16 px em volta das 20 linhas visíveis.
 func _draw_frame() -> void:
-	for i in VISIBLE_ROWS + 1:
-		BlockPainter.frame_block(self, Vector2(ORIGIN.x - CELL, ORIGIN.y + i * CELL), CELL)
-		BlockPainter.frame_block(self, Vector2(ORIGIN.x + Board.WIDTH * CELL, ORIGIN.y + i * CELL), CELL)
-	for x in Board.WIDTH:
-		BlockPainter.frame_block(self, Vector2(ORIGIN.x + x * CELL, ORIGIN.y + VISIBLE_ROWS * CELL), CELL)
+	var b := Frames.BOARD_BORDER
+	draw_style_box(Frames.board(), Rect2(ORIGIN.x - b, ORIGIN.y, Board.WIDTH * CELL + 2 * b, VISIBLE_ROWS * CELL + b))
