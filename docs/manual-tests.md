@@ -109,6 +109,69 @@ Cada fatia acrescenta a sua seção. Marque `[x]` ao passar; anote o que falhar 
   vira `records.json.corrupt-<data>` (nunca é apagado) e Recordes/Estatísticas começam vazios.
 - [ ] Ao fim do teste, apague o que foi gerado se quiser começar limpo.
 
+## Fatia 5b: Opções, primeiro boot e Créditos
+
+Para ver o primeiro boot de novo: feche o jogo e apague `%APPDATA%\Infinity Blocks\settings.cfg` (e o `.bak`).
+
+### Primeiro boot
+- [ ] Sem `settings.cfg`, o jogo abre na tela de idioma + aviso de fotossensibilidade (antes da Splash).
+- [ ] O idioma vem do sistema (Windows em português → PORTUGUÊS; outro → ENGLISH).
+- [ ] ← → no botão de idioma troca; o texto do aviso e dos botões muda de idioma na hora.
+- [ ] FLASHES alterna LIGADOS/DESLIGADOS.
+- [ ] CONTINUAR vai para a Splash e depois o Menu; `settings.cfg` aparece na pasta.
+- [ ] Abrir o jogo de novo vai direto para a Splash (não mostra o aviso outra vez).
+
+### Opções pelo Menu
+- [ ] OPÇÕES e CRÉDITOS estão habilitados no Menu.
+- [ ] 5 abas: GERAL · CONTROLES · VÍDEO · ÁUDIO · ACESSIBILIDADE. Q/E, LB/RB ou clique na aba trocam.
+- [ ] ↑ ↓ escolhem a linha, ← → mudam o valor; Enter/A/clique avança o valor. Os valores param nos limites.
+- [ ] Esc / B / clique direito volta ao Menu com o foco em OPÇÕES, e salva (`settings.cfg` muda a data).
+- [ ] **DAS/ARR/soft drop**: mude DAS para 67 ms (o mínimo), ARR para INSTANTÂNEO e soft drop para INSTANTÂNEO.
+  Numa Partida nova, segurar ← leva a Peça à parede quase na hora e ↓ derruba sem travar. Volte aos padrões
+  (167 ms, 33 ms, ×20) e compare.
+- [ ] **Próximas Peças**: 1 mostra só a grande; 6 mostra seis, todas dentro do painel.
+- [ ] **Peça fantasma** DESLIGADO some com o contorno de onde a Peça cai.
+- [ ] **Tela**: JANELA, TELA CHEIA SEM BORDA e TELA CHEIA EXCLUSIVA funcionam e dá para voltar para JANELA.
+- [ ] **Escala da janela** (em JANELA): 1×, 2×, 3×… muda o tamanho da janela e centraliza; não passa do que cabe no monitor. AUTO = a maior que cabe.
+- [ ] **VSync** desligado não quebra nada (o jogo segue a 60 ticks por segundo).
+- [ ] **Mostrar FPS**: contador pequeno no canto superior esquerdo, em todas as telas.
+- [ ] **Áudio**: ainda não há som (fatia 7); só confira que os valores mudam de 10 em 10 e ficam salvos.
+- [ ] **Acessibilidade** e **vibração**: só salvam por enquanto (usadas nas fatias 6 e 7).
+- [ ] **Persistência**: feche e abra o jogo — todas as Opções continuam como você deixou, e a janela abre no modo/escala salvos.
+
+### Opções na Pausa
+- [ ] Na Pausa aparece OPÇÕES (Maratona/Sprint/Ultra: CONTINUAR · REINICIAR · OPÇÕES · SAIR; Infinito sem REINICIAR).
+- [ ] As Opções da Pausa só têm VÍDEO · ÁUDIO · ACESSIBILIDADE.
+- [ ] Esc fecha as Opções e volta para a Pausa (**não** começa a contagem 3-2-1). Esc de novo continua a Partida.
+- [ ] O TEMPO não anda com as Opções abertas.
+
+### Créditos
+- [ ] A lista sobe sozinha devagar: ∞ INFINITY BLOCKS, UM JOGO DE FEPREMAZZI, LICENÇAS.
+- [ ] Segurar qualquer tecla/botão acelera.
+- [ ] Esc / B volta ao Menu com o foco em CRÉDITOS.
+- [ ] Quando houver assets no `CREDITS.md` (fatias 6–7), cada linha aparece como "Asset — Autor" e "Uso · Licença · URL".
+
+## Fatia 5c: remapeamento
+
+Em Opções › CONTROLES. Ao terminar, use RESTAURAR PADRÃO em cada dispositivo para voltar ao normal.
+
+- [ ] DISPOSITIVO ◄ TECLADO ► / CONTROLE troca a tabela; cada Comando mostra 2 slots (vazio = `—`).
+- [ ] **Capturar**: Enter/A num slot mostra `…` e "PRESSIONE UMA TECLA…"; a próxima tecla vira o bind.
+  Enquanto captura, as setas não movem o foco (viram o bind, se for o que você apertou).
+- [ ] **Cancelar**: Esc (ou Menu no controle) cancela; sem apertar nada por 5 s aparece TEMPO ESGOTADO.
+- [ ] **Troca**: ponha Z em GIRAR HORÁRIO — aparece "TROCADO COM GIRAR ANTI-HORÁRIO" e o X vai para lá.
+- [ ] **Recusa**: Enter, Backspace ou Esc em qualquer slot → TECLA RESERVADA; Menu no controle também.
+- [ ] **Sem tecla nenhuma**: Espaço no 2º slot (vazio) do SOFT DROP → "O COMANDO FICARIA SEM TECLA" (o HARD DROP só tem Espaço).
+- [ ] **Limpar**: Delete (ou X no controle) num slot limpa; no último bind de um Comando, recusa.
+- [ ] **Controle**: com um controle de Xbox, capture LT/RT (gatilhos), L3, botões e direcional; os nomes aparecem (LT, RT, L3, ↑…).
+  Botões do controle não contam quando o dispositivo é TECLADO, e vice-versa.
+- [ ] **Vale na Partida**: depois de remapear, numa Partida nova as teclas novas funcionam e as antigas não.
+- [ ] **Teclado e controle juntos** continuam funcionando na mesma Partida.
+- [ ] **Esc ainda pausa** e **Menu ainda pausa**, mesmo depois de remapear tudo.
+- [ ] **Persistência**: feche e abra o jogo — os binds continuam. No `settings.cfg` aparecem `[bindings_keyboard]` e `[bindings_joypad]`.
+- [ ] **Arquivo quebrado**: com o jogo fechado, ponha `hold=[4194305, -1]` (Esc) em `[bindings_keyboard]` — o teclado volta ao padrão inteiro; o controle fica como estava.
+- [ ] RESTAURAR PADRÃO DO TECLADO só mexe no teclado (e na vibração).
+
 ---
 
 ## Problemas encontrados

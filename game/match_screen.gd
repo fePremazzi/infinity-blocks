@@ -1,6 +1,7 @@
 extends Node2D
 ## Tela de uma Partida. A configuração vem da Seleção de modo (SceneRouter.params.config).
-## Pausa (Esc/F1/Menu): Continuar · Reiniciar · Sair para o menu. Voltar tem contagem 3-2-1.
+## Pausa (Esc/F1/Menu): Continuar · Reiniciar · Opções · Sair para o menu. Voltar tem contagem 3-2-1.
+## As Opções da Pausa só têm Vídeo, Áudio e Acessibilidade.
 ## Segurar R/View por 0,5 s reinicia (não no Infinito). Na Maratona, depois de 2 min, pede confirmação.
 ## Perder o foco pausa; no Infinito, sem mostrar a pausa. No fim: salva e vai para os Resultados.
 
@@ -20,6 +21,8 @@ var _mapper := InputMapper.new()
 var _board_view: BoardView
 var _hud: HudView
 var _menu: VBoxContainer
+## Opções abertas por cima da Pausa (null quando fechadas).
+var _options: OptionsPanel
 var _restart_held := 0.0
 ## Segundos que faltam na contagem de volta da pausa (0 = sem contagem).
 var _resume_left := 0.0
@@ -34,6 +37,8 @@ func _ready() -> void:
 	_board_view = BoardView.new()
 	_hud = HudView.new()
 	_hud.rules = _rules
+	_hud.next_count = Settings.data.get_value("next_count")
+	_board_view.show_ghost = Settings.data.get_value("ghost")
 	add_child(_board_view)
 	add_child(_hud)
 	_build_menu()
@@ -139,8 +144,25 @@ func _pause_buttons() -> Array:
 	var buttons: Array = [UiKit.button("CONTINUAR", _start_resume)]
 	if _config.mode != M.INFINITE:
 		buttons.append(UiKit.button("REINICIAR", _new_match))
+	buttons.append(UiKit.button("OPÇÕES", _open_options))
 	buttons.append(UiKit.button("SAIR PARA O MENU", _ask_quit))
 	return buttons
+
+
+func _open_options() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	_options = OptionsPanel.new()
+	_options.in_match = true
+	_options.closed.connect(_close_options.bind(layer))
+	layer.add_child(_options)
+
+
+func _close_options(layer: CanvasLayer) -> void:
+	layer.queue_free()
+	_options = null
+	_pause()
 
 
 func _ask_quit() -> void:
@@ -171,24 +193,26 @@ func _quit_to_results() -> void:
 # --- Pausa, contagem e reinício --------------------------------------------------------------
 
 func _process(delta: float) -> void:
-	if _ended:
+	if _ended or _options != null:
 		return
-	var overlay := _hud.overlay
-	if overlay == HudView.Overlay.CONFIRM_RESTART:
+	if _hud.overlay == HudView.Overlay.CONFIRM_RESTART:
 		if Input.is_action_just_pressed("restart"):
 			_new_match()
-		elif Input.is_action_just_pressed("pause"):
-			_start_resume()
 		return
-	if Input.is_action_just_pressed("pause"):
-		if overlay == HudView.Overlay.PAUSED:
-			_start_resume()
-		elif overlay == HudView.Overlay.CONFIRM_QUIT:
-			_pause()
-		else:
-			_pause()
 	_update_resume(delta)
 	_update_restart(delta)
+
+
+## Pausa por evento (não por polling): o Esc que as Opções da Pausa usaram para fechar já foi
+## consumido por elas e não chega aqui.
+func _unhandled_input(event: InputEvent) -> void:
+	if _ended or _options != null or not event.is_action_pressed("pause"):
+		return
+	get_viewport().set_input_as_handled()
+	if _hud.overlay in [HudView.Overlay.PAUSED, HudView.Overlay.CONFIRM_RESTART]:
+		_start_resume()
+	else:
+		_pause()
 
 
 func _update_resume(delta: float) -> void:

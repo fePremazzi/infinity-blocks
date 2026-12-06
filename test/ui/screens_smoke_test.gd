@@ -14,6 +14,10 @@ func _open(path: String, params := {}) -> Node:
 	return node
 
 
+func before() -> void:
+	Settings.data.set_value("first_boot_done", true)
+
+
 func test_every_screen_opens() -> void:
 	var config := MatchConfig.new()
 	config.mode = MatchConfig.Mode.SPRINT
@@ -24,6 +28,9 @@ func test_every_screen_opens() -> void:
 		[SceneRouter.MENU, {}],
 		[SceneRouter.MODE_SELECT, {}],
 		[SceneRouter.RECORDS, {}],
+		[SceneRouter.OPTIONS, {}],
+		[SceneRouter.CREDITS, {}],
+		[SceneRouter.FIRST_BOOT, {}],
 		[SceneRouter.RESULTS, {"config": config, "record": record, "rank": 3, "title": "FIM"}],
 		[SceneRouter.MATCH, {"config": config}],
 	]:
@@ -39,4 +46,36 @@ func test_match_screen_pauses_and_offers_the_pause_menu() -> void:
 	screen._pause()
 	await get_tree().process_frame
 	assert_bool(screen._driver.paused).is_true()
-	assert_int(screen._menu.get_child_count()).is_equal(3)
+	assert_int(screen._menu.get_child_count()).is_equal(4)
+
+
+func test_pause_options_only_have_the_tabs_that_do_not_change_the_match() -> void:
+	var screen := await _open(SceneRouter.MATCH, {"config": MatchConfig.new()})
+	screen._pause()
+	screen._open_options()
+	await get_tree().process_frame
+	assert_array(screen._options._tabs).is_equal(["VÍDEO", "ÁUDIO", "ACESSIBILIDADE"])
+	screen._options.closed.emit()
+	await get_tree().process_frame
+	assert_object(screen._options).is_null()
+	assert_int(screen._hud.overlay).is_equal(HudView.Overlay.PAUSED)
+
+
+func test_options_value_text() -> void:
+	assert_str(OptionsPanel.format_value("das", 10)).is_equal("167 ms")
+	assert_str(OptionsPanel.format_value("arr", 0)).is_equal("INSTANTÂNEO")
+	assert_str(OptionsPanel.format_value("soft_drop", 20)).is_equal("×20")
+	assert_str(OptionsPanel.format_value("scale", 0)).is_equal("AUTO")
+	assert_str(OptionsPanel.format_value("ghost", false)).is_equal("DESLIGADO")
+
+
+func test_controls_tab_shows_two_slots_per_command_for_each_device() -> void:
+	var screen := await _open(SceneRouter.OPTIONS)
+	var panel: OptionsPanel = screen.get_child(0)
+	panel._switch_tab(1)
+	await get_tree().process_frame
+	assert_int(panel._slots.size()).is_equal(Bindings.ACTIONS.size() * Bindings.SLOTS)
+	assert_str(panel._slots[["hard_drop", 0]].text).is_equal(Bindings.name_of(Bindings.Device.KEYBOARD, Settings.bindings.get_bind("hard_drop", Bindings.Device.KEYBOARD, 0)))
+	panel._change("device", 1)
+	await get_tree().process_frame
+	assert_str(panel._slots[["rotate_cw", 0]].text).is_equal(Bindings.name_of(Bindings.Device.JOYPAD, Settings.bindings.get_bind("rotate_cw", Bindings.Device.JOYPAD, 0)))

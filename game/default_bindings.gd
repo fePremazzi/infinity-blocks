@@ -1,5 +1,6 @@
 class_name DefaultBindings
-## Binds padrão de teclado e controle (GDD §3). O remapeamento (fatia 5) parte daqui.
+## Binds padrão de teclado e controle (GDD §3). Os remapeáveis vêm de Bindings.DEFAULTS; aqui ficam
+## também os fixos: pausa, abas, Backspace para voltar e o analógico.
 
 const STICK_DEAD_ZONE := 0.5
 
@@ -12,16 +13,9 @@ const ACTIONS: Array[String] = [
 
 
 static func install() -> void:
-	_bind("move_left", [KEY_LEFT], [JOY_BUTTON_DPAD_LEFT])
-	_bind("move_right", [KEY_RIGHT], [JOY_BUTTON_DPAD_RIGHT])
-	_bind("soft_drop", [KEY_DOWN], [JOY_BUTTON_DPAD_DOWN])
-	# Só o direcional ↑ faz hard drop no controle; o analógico nunca.
-	_bind("hard_drop", [KEY_SPACE], [JOY_BUTTON_DPAD_UP])
-	_bind("rotate_cw", [KEY_X, KEY_UP], [JOY_BUTTON_A, JOY_BUTTON_X])
-	_bind("rotate_ccw", [KEY_Z, KEY_CTRL], [JOY_BUTTON_B, JOY_BUTTON_Y])
-	_bind("hold", [KEY_C, KEY_SHIFT], [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER])
+	# Só o direcional ↑ faz hard drop no controle; o analógico nunca (ele não é remapeável).
+	Bindings.defaults().apply_to_input_map()
 	_bind("pause", [KEY_ESCAPE, KEY_F1], [JOY_BUTTON_START])
-	_bind("restart", [KEY_R], [JOY_BUTTON_BACK])
 	# Menus: trocar de aba (LB/RB; no teclado, Q/E além das setas de cada tela).
 	_bind("tab_prev", [KEY_Q], [JOY_BUTTON_LEFT_SHOULDER])
 	_bind("tab_next", [KEY_E], [JOY_BUTTON_RIGHT_SHOULDER])

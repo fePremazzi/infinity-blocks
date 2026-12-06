@@ -45,7 +45,7 @@ static func _box(fill: Color, border: Color) -> StyleBoxFlat:
 ## Prepara a raiz de uma tela: ocupa tudo, tema e fundo.
 static func setup(root: Control) -> void:
 	root.theme = theme()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Palette.BACKGROUND
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
