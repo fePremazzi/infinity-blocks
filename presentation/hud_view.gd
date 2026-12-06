@@ -29,6 +29,8 @@ var restart_progress := 0.0
 var concealed := false
 ## Contagem de volta da pausa (3, 2, 1; 0 = nada), controlada pela tela.
 var resume_count := 0
+## Quantas próximas Peças mostrar, de 1 a 6 (Opções › Geral).
+var next_count := 5
 
 ## Contagem de início vinda da Simulação: 3, 2, 1, 0 (GO) e há quanto tempo o GO apareceu.
 var _countdown := -1
@@ -109,10 +111,10 @@ func _draw() -> void:
 		return
 	if simulation.hold_piece() >= 0:
 		BlockPainter.piece_centered(self, HOLD_RECT.get_center(), 8, simulation.hold_piece())
-	var next := simulation.next_pieces(5)
+	var next := simulation.next_pieces(next_count)
 	BlockPainter.piece_centered(self, Vector2(NEXT_RECT.get_center().x, NEXT_RECT.position.y + 22), 16, next[0])
 	for i in range(1, next.size()):
-		BlockPainter.piece_centered(self, Vector2(NEXT_RECT.get_center().x, NEXT_RECT.position.y + 40 + i * 24), 8, next[i])
+		BlockPainter.piece_centered(self, Vector2(NEXT_RECT.get_center().x, NEXT_RECT.position.y + 42 + i * 22), 8, next[i])
 	_text(Vector2(NEXT_RECT.position.x - 8, NEXT_RECT.end.y + 28), MODE_NAMES[mode], 10, Palette.LABEL, HORIZONTAL_ALIGNMENT_CENTER, NEXT_RECT.size.x + 16)
 	_draw_stats()
 	_draw_action()

@@ -244,6 +244,7 @@ Itens provisórios ou ainda não verificados. Não são decisões abertas: cada 
 | Símbolos daltônicos do S, do Z e do L | refinar na produção da arte | [Layout](../.scratch/infinity-blocks/issues/10-layout-da-tela-de-jogo.md) |
 | Nomes e cores das Regiões | podem mudar depois da arte final | [Direção de arte](../.scratch/infinity-blocks/issues/07-ambientacao-e-direcao-de-arte.md) |
 | Editor e templates Godot padrão | instalar antes do primeiro commit de código | [Arquitetura](../.scratch/infinity-blocks/issues/09-arquitetura-do-jogo.md) |
+| `CREDITS.md` dentro do `.pck` | o preset de exportação inclui `CREDITS.md` no `include_filter` (a tela de Créditos lê `res://CREDITS.md`) | fatia 5b |
 
 ## 15. Ajustes feitos na montagem
 

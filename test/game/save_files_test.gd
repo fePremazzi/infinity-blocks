@@ -102,3 +102,34 @@ func test_migrations_run_in_order_up_to_the_current_version() -> void:
 
 	assert_dict(migrated).is_equal({"a": 2, "b": 20, "c": 21, "schema_version": 3})
 	assert_dict(SaveFiles.migrate({"schema_version": 2, "b": 5}, steps)).is_equal({"schema_version": 3, "b": 5, "c": 6})
+
+
+func test_config_round_trip_keeps_a_bak_of_the_previous_version() -> void:
+	var first := ConfigFile.new()
+	first.set_value("general", "das", 6)
+	store.save_config("settings.cfg", first)
+	var second := ConfigFile.new()
+	second.set_value("general", "das", 8)
+	store.save_config("settings.cfg", second)
+
+	assert_int(store.load_config("settings.cfg").get_value("general", "das")).is_equal(8)
+	assert_str(_read_raw("settings.cfg.bak")).contains("das=6")
+
+
+func test_broken_config_falls_back_to_the_bak() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("general", "das", 6)
+	store.save_config("settings.cfg", cfg)
+	store.save_config("settings.cfg", cfg)
+	_write_raw("settings.cfg", "[general\ndas = {{{")
+
+	assert_int(store.load_config("settings.cfg").get_value("general", "das", 0)).is_equal(6)
+
+
+func test_broken_config_without_bak_is_kept_as_corrupt_and_loads_empty() -> void:
+	_write_raw("settings.cfg", "[general\ndas = {{{")
+
+	var cfg := store.load_config("settings.cfg")
+
+	assert_array(cfg.get_sections()).is_empty()
+	assert_bool(FileAccess.file_exists(DIR.path_join("settings.cfg.corrupt-20261205-100000"))).is_true()

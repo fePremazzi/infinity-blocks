@@ -9,6 +9,9 @@ const MODE_SELECT := "res://ui/mode_select.tscn"
 const MATCH := "res://game/match_screen.tscn"
 const RESULTS := "res://ui/results.tscn"
 const RECORDS := "res://ui/records_screen.tscn"
+const OPTIONS := "res://ui/options_screen.tscn"
+const CREDITS := "res://ui/credits_screen.tscn"
+const FIRST_BOOT := "res://ui/first_boot.tscn"
 
 var params := {}
 var _fade: ColorRect

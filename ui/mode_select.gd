@@ -84,4 +84,5 @@ func _start(mode: int) -> void:
 	config.mode = mode as MatchConfig.Mode
 	config.start_level = levels.get(mode, 1)
 	config.countdown = true
+	Settings.data.apply_to(config)
 	SceneRouter.goto(SceneRouter.MATCH, {"config": config})

@@ -22,13 +22,30 @@ func save_json(name: String, data: Dictionary) -> bool:
 
 
 func load_json(name: String, defaults: Dictionary) -> Dictionary:
+	var data: Variant = _load_first(name, _parse)
+	return _to_ints(data) if data is Dictionary else defaults.duplicate(true)
+
+
+## settings.cfg: ConfigFile com a mesma escrita atômica e o mesmo .bak.
+func save_config(name: String, cfg: ConfigFile) -> bool:
+	return _write_atomic(name, cfg.encode_to_text().to_utf8_buffer())
+
+
+## Vazio (sem seções) se não houver arquivo bom.
+func load_config(name: String) -> ConfigFile:
+	var cfg: Variant = _load_first(name, _parse_config)
+	return cfg if cfg is ConfigFile else ConfigFile.new()
+
+
+## Tenta o arquivo e depois o .bak; se nenhum servir, guarda o quebrado como .corrupt-<data>.
+func _load_first(name: String, parser: Callable) -> Variant:
 	for candidate in [name, name + ".bak"]:
-		var data: Variant = _parse(_path(candidate))
-		if data is Dictionary:
-			return _to_ints(data)
+		var data: Variant = parser.call(_path(candidate))
+		if data != null:
+			return data
 	if FileAccess.file_exists(_path(name)):
 		DirAccess.rename_absolute(_path(name), _path("%s.corrupt-%s" % [name, clock.call()]))
-	return defaults.duplicate(true)
+	return null
 
 
 func save_bytes(name: String, bytes: PackedByteArray) -> bool:
@@ -79,9 +96,18 @@ static func _parse(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
 		return null
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
 		return null
 	return json.data
+
+
+static func _parse_config(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
+	var cfg := ConfigFile.new()
+	if cfg.parse(FileAccess.get_file_as_string(path)) != OK:
+		return null
+	return cfg
 
 
 ## O parser do Godot lê todo número como float; os nossos são inteiros bem abaixo de 2^53.

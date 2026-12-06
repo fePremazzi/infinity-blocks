@@ -27,7 +27,7 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if UiKit.is_back(event):
 		accept_event()
-		SceneRouter.goto(SceneRouter.MENU)
+		SceneRouter.goto(SceneRouter.MENU, {"focus": "records"})
 	elif event.is_action_pressed("tab_prev") or event.is_action_pressed("ui_left"):
 		accept_event()
 		_tab = (_tab + TABS.size() - 1) % TABS.size()

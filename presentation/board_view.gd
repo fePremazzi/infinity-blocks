@@ -14,6 +14,8 @@ const DISSOLVE_SECONDS := 1.0
 var simulation: Simulation
 ## Pausa fora do Infinito: só a moldura e o fundo, sem as Peças.
 var concealed := false
+## Peça fantasma (Opções › Geral).
+var show_ghost := true
 var _dissolved: Board = null
 var _dissolve_time := 0.0
 
@@ -62,12 +64,13 @@ func _draw() -> void:
 	var piece := simulation.active_piece()
 	if piece == null:
 		return
-	var ghost := piece
-	while board.fits(ghost.moved(0, -1)):
-		ghost = ghost.moved(0, -1)
-	for c in ghost.cells():
-		if c.y < VISIBLE_ROWS:
-			BlockPainter.ghost(self, _cell_pos(c.x, c.y), CELL, piece.kind)
+	if show_ghost:
+		var ghost := piece
+		while board.fits(ghost.moved(0, -1)):
+			ghost = ghost.moved(0, -1)
+		for c in ghost.cells():
+			if c.y < VISIBLE_ROWS:
+				BlockPainter.ghost(self, _cell_pos(c.x, c.y), CELL, piece.kind)
 	for c in piece.cells():
 		if c.y < VISIBLE_ROWS:
 			BlockPainter.block(self, _cell_pos(c.x, c.y), CELL, piece.kind)

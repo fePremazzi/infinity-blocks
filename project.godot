@@ -20,6 +20,7 @@ run/main_scene="res://ui/splash.tscn"
 [autoload]
 
 InputDevices="*res://autoload/input_devices.gd"
+Settings="*res://autoload/settings.gd"
 SaveStore="*res://autoload/save_store.gd"
 SceneRouter="*res://autoload/scene_router.gd"
 
