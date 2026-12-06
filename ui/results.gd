@@ -33,6 +33,7 @@ func _ready() -> void:
 	children.append(UiKit.label(main, 20, Palette.QUAD_TEXT))
 	var rank: int = p.get("rank", 0)
 	if rank > 0:
+		AudioDirector.play("jingle_record")
 		children.append(UiKit.label("NOVO RECORDE #%d" % rank, 12, Palette.B2B_TEXT))
 	children.append(UiKit.label("   ·   ".join(extras), 10, Palette.LABEL))
 	children.append(UiKit.label("QUADRAS %d   ·   T-SPINS %d   ·   MAIOR COMBO %d" % [

@@ -1,0 +1,8 @@
+{
+  "wave_type": 0,
+  "note": "C5",
+  "p_duty": 0.5,
+  "p_env_sustain": 0.06,
+  "p_env_decay": 0.15,
+  "sound_vol": 0.35
+}

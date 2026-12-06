@@ -1,0 +1,23 @@
+{
+  "wave_type": 0,
+  "note": "D5",
+  "p_duty": 0.2,
+  "p_env_sustain": 0.16,
+  "p_env_decay": 0.38,
+  "p_env_punch": 0.45,
+  "p_arp_mod": 0.6079,
+  "p_arp_speed": 0.6,
+  "p_pha_offset": 0.15,
+  "sound_vol": 0.44,
+  "layers": [
+    {
+      "wave_type": 3,
+      "p_base_freq": 0.6,
+      "p_env_sustain": 0.04,
+      "p_env_decay": 0.3,
+      "p_hpf_freq": 0.4,
+      "sound_vol": 0.25,
+      "seed": 5
+    }
+  ]
+}

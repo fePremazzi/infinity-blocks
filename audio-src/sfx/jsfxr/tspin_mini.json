@@ -1,0 +1,9 @@
+{
+  "wave_type": 2,
+  "note": "A5",
+  "p_env_sustain": 0.04,
+  "p_env_decay": 0.16,
+  "p_vib_strength": 0.25,
+  "p_vib_speed": 0.6,
+  "sound_vol": 0.35
+}

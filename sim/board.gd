@@ -56,6 +56,27 @@ func place(piece: ActivePiece) -> void:
 
 
 ## Remove as linhas cheias e desce as de cima. Devolve quantas foram removidas.
+## Linhas cheias, de baixo para cima, e o conteúdo delas (antes de limpar).
+func full_rows() -> Array[int]:
+	var rows: Array[int] = []
+	for y in HEIGHT:
+		var full := true
+		for x in WIDTH:
+			if _cells[y * WIDTH + x] == 0:
+				full = false
+				break
+		if full:
+			rows.append(y)
+	return rows
+
+
+func row_cells(y: int) -> Array[int]:
+	var out: Array[int] = []
+	for x in WIDTH:
+		out.append(_cells[y * WIDTH + x])
+	return out
+
+
 func clear_full_rows() -> int:
 	var cleared := 0
 	var write := 0
