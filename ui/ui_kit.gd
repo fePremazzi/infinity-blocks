@@ -1,0 +1,100 @@
+class_name UiKit
+## Peças visuais compartilhadas pelos menus (placeholder até a arte e as fontes das fatias 6 e 8).
+
+const MODE_NAMES := {
+	MatchConfig.Mode.MARATHON: "MARATONA", MatchConfig.Mode.SPRINT: "SPRINT",
+	MatchConfig.Mode.ULTRA: "ULTRA", MatchConfig.Mode.INFINITE: "INFINITO",
+}
+
+static var _theme: Theme
+
+
+static func theme() -> Theme:
+	if _theme != null:
+		return _theme
+	_theme = Theme.new()
+	_theme.default_font = ThemeDB.fallback_font
+	_theme.default_font_size = 12
+	var normal := _box(Color(Palette.BOARD_PANEL, 0.9), Palette.FRAME)
+	var focus := _box(Palette.FRAME, Palette.VALUE)
+	_theme.set_stylebox("normal", "Button", normal)
+	_theme.set_stylebox("hover", "Button", focus)
+	_theme.set_stylebox("pressed", "Button", focus)
+	_theme.set_stylebox("focus", "Button", _box(Color(0, 0, 0, 0), Palette.VALUE))
+	_theme.set_stylebox("disabled", "Button", _box(Color(Palette.BOARD_PANEL, 0.5), Palette.GRID))
+	_theme.set_color("font_color", "Button", Palette.VALUE)
+	_theme.set_color("font_focus_color", "Button", Palette.VALUE)
+	_theme.set_color("font_hover_color", "Button", Palette.VALUE)
+	_theme.set_color("font_disabled_color", "Button", Palette.LABEL.darkened(0.3))
+	_theme.set_color("font_color", "Label", Palette.VALUE)
+	return _theme
+
+
+static func _box(fill: Color, border: Color) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = border
+	box.set_border_width_all(1)
+	box.content_margin_left = 10
+	box.content_margin_right = 10
+	box.content_margin_top = 4
+	box.content_margin_bottom = 4
+	return box
+
+
+## Prepara a raiz de uma tela: ocupa tudo, tema e fundo.
+static func setup(root: Control) -> void:
+	root.theme = theme()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = Palette.BACKGROUND
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(bg)
+
+
+static func label(text: String, size := 12, color := Palette.VALUE, align := HORIZONTAL_ALIGNMENT_CENTER) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = align
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+static func button(text: String, on_press: Callable, width := 160) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(width, 0)
+	b.pressed.connect(on_press)
+	b.mouse_entered.connect(b.grab_focus)
+	return b
+
+
+## Coluna centralizada na tela, com `children` empilhados.
+static func centered_column(root: Control, children: Array, separation := 6) -> VBoxContainer:
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(center)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", separation)
+	center.add_child(column)
+	for c: Control in children:
+		column.add_child(c)
+	return column
+
+
+static func clock_ms(ms: int) -> String:
+	var seconds := ms / 1000
+	return "%d:%02d.%03d" % [seconds / 60, seconds % 60, ms % 1000]
+
+
+static func pps(pieces: int, ms: int) -> String:
+	return "%.2f" % (pieces * 1000.0 / ms) if ms > 0 else "0.00"
+
+
+## Clique direito volta, como Esc e B (ticket 13).
+static func is_back(event: InputEvent) -> bool:
+	if event.is_action_pressed("ui_cancel"):
+		return true
+	return event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT

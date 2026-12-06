@@ -1,58 +1,53 @@
 extends Node2D
-## Tela de uma Partida. Até os menus (fatia 5), o modo e o nível vêm da linha de comando:
-##   godot -- --mode=sprint --level=5     (maratona | sprint | ultra | infinito)
-## Ações de interface: pausar (Esc/F1/Menu); voltar da pausa tem contagem 3-2-1.
+## Tela de uma Partida. A configuração vem da Seleção de modo (SceneRouter.params.config).
+## Pausa (Esc/F1/Menu): Continuar · Reiniciar · Sair para o menu. Voltar tem contagem 3-2-1.
 ## Segurar R/View por 0,5 s reinicia (não no Infinito). Na Maratona, depois de 2 min, pede confirmação.
-## Perder o foco da janela pausa. Em build de debug, o Replay é conferido no fim da Partida.
+## Perder o foco pausa; no Infinito, sem mostrar a pausa. No fim: salva e vai para os Resultados.
 
 const RESTART_HOLD_SECONDS := 0.5
 const RESUME_STEP_SECONDS := 0.5
 ## Na Maratona, reiniciar depois de 2 min de jogo pede confirmação.
 const CONFIRM_AFTER_TICKS := 2 * 60 * 60
-const MODE_ARGS := {
-	"maratona": MatchConfig.Mode.MARATHON, "sprint": MatchConfig.Mode.SPRINT,
-	"ultra": MatchConfig.Mode.ULTRA, "infinito": MatchConfig.Mode.INFINITE,
-}
+## Tempo mostrando o fim no Tabuleiro antes dos Resultados.
+const END_SECONDS := 1.5
+const M := MatchConfig.Mode
 
 var _rules := Rules.v1()
 var _config: MatchConfig
 var _driver: Driver
+var _tally: MatchTally
 var _mapper := InputMapper.new()
 var _board_view: BoardView
 var _hud: HudView
+var _menu: VBoxContainer
 var _restart_held := 0.0
 ## Segundos que faltam na contagem de volta da pausa (0 = sem contagem).
 var _resume_left := 0.0
+## Pausa silenciosa do Infinito ao perder o foco.
+var _silent_pause := false
+var _ended := false
 
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Palette.BACKGROUND)
-	_config = _config_from_args(OS.get_cmdline_user_args())
+	_config = SceneRouter.params.get("config", MatchConfig.new())
 	_board_view = BoardView.new()
 	_hud = HudView.new()
 	_hud.rules = _rules
 	add_child(_board_view)
 	add_child(_hud)
+	_build_menu()
 	_new_match()
-
-
-static func _config_from_args(args: PackedStringArray) -> MatchConfig:
-	var config := MatchConfig.new()
-	config.countdown = true
-	for arg in args:
-		if arg.begins_with("--mode="):
-			config.mode = MODE_ARGS.get(arg.trim_prefix("--mode="), MatchConfig.Mode.MARATHON)
-		elif arg.begins_with("--level="):
-			config.start_level = clampi(arg.trim_prefix("--level=").to_int(), 1, 15)
-	return config
 
 
 func _new_match() -> void:
 	if _driver != null:
+		_abandon()
 		_driver.queue_free()
 	var seed_value := randi() & 0xFFFFFFFF
 	var sim := Simulation.new(seed_value, _rules, _config)
 	var replay := Replay.new(seed_value, _rules.rules_version, _config, ProjectSettings.get_setting("application/config/version", ""))
+	_tally = MatchTally.new()
 	_driver = Driver.new()
 	_driver.start(sim, _mapper.read_mask, replay)
 	_driver.sim_events.connect(_hud.on_sim_events)
@@ -60,20 +55,44 @@ func _new_match() -> void:
 	_driver.sim_events.connect(_on_sim_events)
 	add_child(_driver)
 	_board_view.simulation = sim
+	_board_view.concealed = false
 	_hud.simulation = sim
 	_hud.mode = _config.mode
 	_hud.overlay = HudView.Overlay.NONE
+	_hud.concealed = false
 	_resume_left = 0.0
+	_hud.resume_count = 0
+	_ended = false
+	_show_menu([])
+	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+
+
+## A Partida em curso foi largada (reiniciar ou sair): só as Estatísticas contam.
+func _abandon() -> void:
+	var sim := _driver.simulation
+	if not _ended and sim.game_ticks() > 0:
+		SaveStore.abandon_match(sim, _tally)
 
 
 func _on_sim_events(_tick: int, events: Array[SimEvent]) -> void:
+	_tally.on_events(events)
 	for e in events:
 		if e.type == SimEvent.TOP_OUT:
 			_hud.overlay = HudView.Overlay.GAME_OVER
-			_check_replay()
+			_end("GAME OVER")
 		elif e.type == SimEvent.MODE_FINISHED:
 			_hud.overlay = HudView.Overlay.VICTORY
-			_check_replay()
+			_end({M.MARATHON: "VITÓRIA", M.ULTRA: "TEMPO!"}.get(_config.mode, "FIM"))
+
+
+func _end(title: String) -> void:
+	_ended = true
+	_check_replay()
+	var saved := SaveStore.finish_match(_driver.simulation, _tally, _driver.replay)
+	await get_tree().create_timer(END_SECONDS).timeout
+	SceneRouter.goto(SceneRouter.RESULTS, {
+		"config": _config, "record": saved.record, "rank": saved.rank, "title": title,
+	})
 
 
 ## Debug: joga o Replay gravado de novo e compara o estado final. Pega não-determinismo jogando.
@@ -90,17 +109,82 @@ func _check_replay() -> void:
 		push_error("Replay divergiu: seed %d, %d ticks" % [replay.seed, replay.total_ticks()])
 
 
+# --- Menu da pausa -------------------------------------------------------------------------
+
+func _build_menu() -> void:
+	var layer := Control.new()
+	layer.theme = UiKit.theme()
+	layer.position = Vector2(BoardView.ORIGIN.x, 196)
+	layer.size = Vector2(160, 140)
+	add_child(layer)
+	_menu = VBoxContainer.new()
+	_menu.add_theme_constant_override("separation", 4)
+	_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_menu)
+
+
+func _show_menu(buttons: Array) -> void:
+	for c in _menu.get_children():
+		_menu.remove_child(c)
+		c.queue_free()
+	for b: Button in buttons:
+		b.custom_minimum_size = Vector2(150, 0)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_menu.add_child(b)
+	if not buttons.is_empty():
+		buttons[0].grab_focus.call_deferred()
+
+
+func _pause_buttons() -> Array:
+	var buttons: Array = [UiKit.button("CONTINUAR", _start_resume)]
+	if _config.mode != M.INFINITE:
+		buttons.append(UiKit.button("REINICIAR", _new_match))
+	buttons.append(UiKit.button("SAIR PARA O MENU", _ask_quit))
+	return buttons
+
+
+func _ask_quit() -> void:
+	if _config.mode == M.INFINITE:
+		_quit_to_results()
+		return
+	_hud.overlay = HudView.Overlay.CONFIRM_QUIT
+	_show_menu([UiKit.button("NÃO", _pause), UiKit.button("SIM, SAIR", _quit_to_menu)])
+
+
+func _quit_to_menu() -> void:
+	_abandon()
+	_ended = true
+	SceneRouter.goto(SceneRouter.MENU)
+
+
+## O Infinito não tem fim: sair mostra os Resultados (linhas, Peças e tempo), sem recorde.
+func _quit_to_results() -> void:
+	_ended = true
+	var sim := _driver.simulation
+	_tally.add_to(SaveStore.stats, sim)
+	SaveStore.save_all()
+	SceneRouter.goto(SceneRouter.RESULTS, {
+		"config": _config, "record": _tally.record(sim, "", "", ""), "rank": 0, "title": "FIM",
+	})
+
+
+# --- Pausa, contagem e reinício --------------------------------------------------------------
+
 func _process(delta: float) -> void:
-	if _hud.overlay == HudView.Overlay.CONFIRM_RESTART:
+	if _ended:
+		return
+	var overlay := _hud.overlay
+	if overlay == HudView.Overlay.CONFIRM_RESTART:
 		if Input.is_action_just_pressed("restart"):
 			_new_match()
 		elif Input.is_action_just_pressed("pause"):
-			_hud.overlay = HudView.Overlay.NONE
 			_start_resume()
 		return
 	if Input.is_action_just_pressed("pause"):
-		if _hud.overlay == HudView.Overlay.PAUSED:
+		if overlay == HudView.Overlay.PAUSED:
 			_start_resume()
+		elif overlay == HudView.Overlay.CONFIRM_QUIT:
+			_pause()
 		else:
 			_pause()
 	_update_resume(delta)
@@ -115,22 +199,22 @@ func _update_resume(delta: float) -> void:
 		_resume_left = 0.0
 		_driver.paused = false
 		_hud.resume_count = 0
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 	else:
 		_hud.resume_count = ceili(_resume_left / RESUME_STEP_SECONDS)
 
 
 func _update_restart(delta: float) -> void:
-	if _config.mode == MatchConfig.Mode.INFINITE or not Input.is_action_pressed("restart"):
+	if _config.mode == M.INFINITE or not Input.is_action_pressed("restart"):
 		_restart_held = 0.0
 	else:
 		_restart_held += delta
 		if _restart_held >= RESTART_HOLD_SECONDS:
 			_restart_held = 0.0
 			if _needs_confirmation():
-				_driver.paused = true
-				_resume_left = 0.0
-				_hud.resume_count = 0
+				_pause()
 				_hud.overlay = HudView.Overlay.CONFIRM_RESTART
+				_show_menu([])
 			else:
 				_new_match()
 	_hud.restart_progress = _restart_held / RESTART_HOLD_SECONDS
@@ -138,29 +222,44 @@ func _update_restart(delta: float) -> void:
 
 func _needs_confirmation() -> bool:
 	var sim := _driver.simulation
-	return (_config.mode == MatchConfig.Mode.MARATHON and not sim.is_topped_out()
-			and not sim.is_finished() and sim.game_ticks() >= CONFIRM_AFTER_TICKS)
-
-
-func _is_over() -> bool:
-	return _hud.overlay in [HudView.Overlay.GAME_OVER, HudView.Overlay.VICTORY]
+	return _config.mode == M.MARATHON and sim.game_ticks() >= CONFIRM_AFTER_TICKS
 
 
 func _pause() -> void:
-	if _is_over():
-		return
 	_driver.paused = true
 	_resume_left = 0.0
 	_hud.resume_count = 0
 	_hud.overlay = HudView.Overlay.PAUSED
+	# Na Maratona, no Sprint e no Ultra, a pausa esconde o Tabuleiro, o hold e as próximas.
+	var conceal := _config.mode != M.INFINITE
+	_board_view.concealed = conceal
+	_hud.concealed = conceal
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_show_menu(_pause_buttons())
 
 
 func _start_resume() -> void:
 	_hud.overlay = HudView.Overlay.NONE
+	_board_view.concealed = false
+	_hud.concealed = false
+	_show_menu([])
+	if _config.mode == M.INFINITE:
+		_driver.paused = false
+		Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+		return
 	_resume_left = 3 * RESUME_STEP_SECONDS
 	_hud.resume_count = 3
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _driver != null and _hud.overlay == HudView.Overlay.NONE:
-		_pause()
+	if _driver == null or _ended:
+		return
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _hud.overlay == HudView.Overlay.NONE:
+		if _config.mode == M.INFINITE:
+			_silent_pause = true
+			_driver.paused = true
+		else:
+			_pause()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and _silent_pause:
+		_silent_pause = false
+		_driver.paused = false

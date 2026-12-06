@@ -12,6 +12,8 @@ const STRIP := 3
 const DISSOLVE_SECONDS := 1.0
 
 var simulation: Simulation
+## Pausa fora do Infinito: só a moldura e o fundo, sem as Peças.
+var concealed := false
 var _dissolved: Board = null
 var _dissolve_time := 0.0
 
@@ -43,7 +45,7 @@ func _draw() -> void:
 	for y in range(1, VISIBLE_ROWS):
 		draw_line(ORIGIN + Vector2(0, y * CELL), ORIGIN + Vector2(size.x, y * CELL), Palette.GRID)
 	_draw_frame()
-	if simulation == null:
+	if simulation == null or concealed:
 		return
 	if _dissolved != null:
 		_draw_dissolving()

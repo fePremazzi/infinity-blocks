@@ -1,0 +1,118 @@
+# Testes manuais
+
+O que os testes automáticos (gdUnit4) não cobrem: sensação de jogo, telas, foco, salvamento real em disco.
+Cada fatia acrescenta a sua seção. Marque `[x]` ao passar; anote o que falhar em **Problemas encontrados**.
+
+## Preparação
+
+- Rodar: `Godot_v4.4.1-stable_win64.exe --path C:\src\Godot\infinity-blocks` (ou F5 no editor).
+- Dados salvos: `%APPDATA%\Infinity Blocks\` (`records.json`, `records.json.bak`, `replays\*.ibr`).
+  Para começar do zero, feche o jogo e apague `records.json`, `records.json.bak` e a pasta `replays`.
+- Build de debug imprime `Replay OK: N ticks, M bytes` no console ao fim de cada Partida que terminou.
+  `Replay divergiu` é bug grave (não-determinismo): anote seed e ticks.
+
+### Controles padrão
+
+| Comando | Teclado | Controle |
+|---|---|---|
+| Mover | ← → | Direcional ← → / analógico |
+| Soft drop | ↓ | Direcional ↓ / analógico ↓ |
+| Hard drop | Espaço | Direcional ↑ (o analógico nunca) |
+| Girar horário | X, ↑ | A, X |
+| Girar anti-horário | Z, Ctrl | B, Y |
+| Hold | C, Shift | LB, RB |
+| Pausa | Esc, F1 | Menu/Start |
+| Reiniciar (segurar 0,5 s) | R | View/Back |
+| Aba anterior/próxima | Q / E | LB / RB |
+| Voltar (menus) | Esc, Backspace | B |
+
+---
+
+## Fatias 2–3: jogabilidade básica
+
+- [ ] **Movimento e DAS**: segure ← → — a Peça anda uma casa, pausa curta, depois desliza rápido até a parede.
+- [ ] **Rotação e wall kick**: gire a Peça encostada na parede e no chão — ela se desloca em vez de travar.
+- [ ] **Hard drop**: Espaço trava a Peça no fundo na hora; a Ghost mostra onde ela cai.
+- [ ] **Soft drop**: ↓ acelera a queda sem travar na hora.
+- [ ] **Hold**: C guarda a Peça; usar de novo antes de travar não faz nada; após travar, troca.
+- [ ] **Lock delay**: deslize a Peça no chão girando/movendo — ela demora a travar, mas não para sempre (15 resets).
+- [ ] **Limpeza de linhas**: complete 1, 2, 3, 4 linhas — o texto SIMPLES/DUPLA/TRIPLA/QUADRA aparece embaixo à esquerda.
+- [ ] **T-spin**: faça um T-spin (T girado num buraco em T) — aparece T-SPIN SIMPLES/DUPLA.
+- [ ] **B2B e combo**: duas Quadras seguidas mostram B2B; linhas em sequência mostram COMBO xN.
+- [ ] **Próximas e 7-bag**: 5 próximas Peças à direita; em cada grupo de 7 Peças saem as 7 formas, sem repetir.
+- [ ] **Game over**: empilhe até o topo — FIM DE JOGO aparece.
+
+## Fatia 4: modos, contagem e Replay
+
+- [ ] **Contagem**: Maratona, Sprint e Ultra começam com 3-2-1-GO (~1,5 s). Segurar → durante a contagem faz a 1ª Peça já sair deslizando (DAS carregado).
+- [ ] **Infinito sem contagem**: começa direto.
+- [ ] **Maratona — nível**: a cada 10 linhas o NÍVEL sobe e a queda acelera. Começar no nível 5 (Seleção de modo) → começa no 5.
+- [ ] **Sprint**: RESTAM conta de 40 para 0; ao chegar em 0 aparece COMPLETO! com o tempo.
+- [ ] **Ultra**: o TEMPO conta de 2:00.00 para 0; ao zerar aparece TEMPO! com os pontos.
+- [ ] **Infinito — dissolver**: empilhe até o topo — o Tabuleiro se dissolve (animação ~1 s), esvazia e o jogo continua; LINHAS não zera.
+- [ ] **Infinito — velocidade fixa**: com VELOCIDADE 10, a queda não muda ao fazer linhas.
+- [ ] **Replay OK**: ao fim de uma Partida (qualquer modo menos Infinito), o console mostra `Replay OK`.
+
+## Fatia 5a: telas, Pausa, Recordes e Estatísticas
+
+### Splash e Menu
+- [ ] Splash mostra `∞ INFINITY BLOCKS` por ~2 s e vai ao Menu com fade.
+- [ ] Qualquer tecla, botão do controle ou clique pula a Splash.
+- [ ] Menu: JOGAR em foco; ↑ ↓ navegam; OPÇÕES e CRÉDITOS desabilitados (até a 5b); SAIR fecha o jogo.
+- [ ] Mouse funciona nos botões do Menu.
+
+### Seleção de modo
+- [ ] 4 cartões: MARATONA, SPRINT, ULTRA, INFINITO, cada um com sua regra.
+- [ ] Na Maratona, ← → muda NÍVEL entre 1 e 15 (não passa dos limites). No Infinito, muda VELOCIDADE.
+- [ ] O nível escolhido se mantém ao sair e voltar à tela (até fechar o jogo).
+- [ ] Com recorde salvo, o cartão mostra `RECORDE: ...` (Sprint em tempo, os outros em pontos).
+- [ ] Esc / Backspace / B volta ao Menu.
+
+### Pausa (dentro da Partida)
+- [ ] Esc pausa: aparece PAUSADO e o menu CONTINUAR · REINICIAR · SAIR PARA O MENU; o mouse aparece.
+- [ ] Na Maratona/Sprint/Ultra a Pausa **esconde** Tabuleiro, hold e próximas. No Infinito, não esconde e não tem REINICIAR.
+- [ ] CONTINUAR (ou Esc de novo) faz contagem 3-2-1 antes de voltar; no Infinito volta na hora.
+- [ ] O TEMPO não anda durante a Pausa nem durante a contagem de volta.
+- [ ] SAIR PARA O MENU pergunta SAIR DA PARTIDA? → NÃO volta à Pausa, SIM vai ao Menu.
+- [ ] No Infinito, SAIR vai direto para os Resultados (linhas, Peças, tempo), sem recorde.
+- [ ] **Perder o foco** (Alt+Tab): Maratona/Sprint/Ultra pausam com o menu; o Infinito congela sem menu e volta sozinho ao focar a janela.
+
+### Reiniciar
+- [ ] Segurar R por 0,5 s reinicia (barra fina embaixo do Tabuleiro enche). Soltar antes cancela.
+- [ ] Na Maratona com mais de 2 min de jogo, segurar R mostra REINICIAR? — R confirma, Esc volta.
+- [ ] No Infinito, R não faz nada.
+
+### Resultados
+- [ ] Ao fim da Partida, o fim fica ~1,5 s no Tabuleiro e depois vai aos Resultados.
+- [ ] Mostra o título (FIM DE JOGO / VITÓRIA / COMPLETO! / TEMPO!), o número principal e extras do modo:
+  Maratona = pontos, nível, linhas, tempo · Sprint = tempo, Peças, PPS · Ultra = pontos, linhas, PPS.
+- [ ] Linha de QUADRAS · T-SPINS · MAIOR COMBO bate com o que você fez.
+- [ ] Na 1ª Partida de um modo aparece `NOVO RECORDE #1`.
+- [ ] JOGAR DE NOVO repete o modo e nível; TROCAR MODO volta à Seleção com o mesmo modo em foco; MENU vai ao Menu.
+
+### Recordes e Estatísticas
+- [ ] RECORDES mostra abas MARATONA · SPRINT · ULTRA · ESTATÍSTICAS; Q/E, LB/RB ou ← → trocam; Esc volta.
+- [ ] Cada aba tem 10 linhas; vazias aparecem com `—`.
+- [ ] **Ordem**: jogue 3 Sprints curtos (ou desista não conta — precisa completar). O menor tempo fica em #1.
+  Na Maratona/Ultra, maior pontuação em #1. Um resultado pior entra na posição certa (#2, #3…).
+- [ ] ESTATÍSTICAS soma partidas por modo, linhas, Peças, tempo jogado, Quadras, T-spins, perfect clears, maior combo, maior B2B.
+- [ ] **Partida abandonada** (Pausa → SAIR, ou Reiniciar no meio) soma nas Estatísticas mas **não** entra nos Recordes.
+- [ ] Sair na contagem inicial (antes do GO) não soma nada.
+
+### Persistência
+- [ ] Feche e abra o jogo: Recordes e Estatísticas continuam lá.
+- [ ] Em `%APPDATA%\Infinity Blocks\replays` há um `.ibr` para cada recorde no top 10 (e só para eles).
+- [ ] `records.json.bak` aparece depois da 2ª gravação.
+- [ ] **Arquivo corrompido com .bak**: com o jogo fechado, escreva lixo em `records.json` e abra o jogo —
+  ele não trava e os dados voltam do `.bak` (a gravação anterior).
+- [ ] **Arquivo e .bak corrompidos**: escreva lixo nos dois e abra o jogo — não trava, `records.json`
+  vira `records.json.corrupt-<data>` (nunca é apagado) e Recordes/Estatísticas começam vazios.
+- [ ] Ao fim do teste, apague o que foi gerado se quiser começar limpo.
+
+---
+
+## Problemas encontrados
+
+| Data | Fatia | O que aconteceu | Como reproduzir |
+|---|---|---|---|
+| | | | |

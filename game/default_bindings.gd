@@ -7,7 +7,7 @@ const STICK_DEAD_ZONE := 0.5
 const ACTIONS: Array[String] = [
 	"move_left", "move_right", "soft_drop", "hard_drop", "rotate_cw", "rotate_ccw", "hold",
 	"stick_left", "stick_right", "stick_up", "stick_down",
-	"pause", "restart",
+	"pause", "restart", "tab_prev", "tab_next",
 ]
 
 
@@ -22,6 +22,14 @@ static func install() -> void:
 	_bind("hold", [KEY_C, KEY_SHIFT], [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER])
 	_bind("pause", [KEY_ESCAPE, KEY_F1], [JOY_BUTTON_START])
 	_bind("restart", [KEY_R], [JOY_BUTTON_BACK])
+	# Menus: trocar de aba (LB/RB; no teclado, Q/E além das setas de cada tela).
+	_bind("tab_prev", [KEY_Q], [JOY_BUTTON_LEFT_SHOULDER])
+	_bind("tab_next", [KEY_E], [JOY_BUTTON_RIGHT_SHOULDER])
+	# Voltar nos menus também com Backspace (Esc e B já são padrão do Godot).
+	var back := InputEventKey.new()
+	back.physical_keycode = KEY_BACKSPACE
+	if not InputMap.action_has_event("ui_cancel", back):
+		InputMap.action_add_event("ui_cancel", back)
 	_bind_axis("stick_left", JOY_AXIS_LEFT_X, -1.0)
 	_bind_axis("stick_right", JOY_AXIS_LEFT_X, 1.0)
 	_bind_axis("stick_up", JOY_AXIS_LEFT_Y, -1.0)
