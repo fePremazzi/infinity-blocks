@@ -94,10 +94,13 @@ func _play(held_mask: int, pressed: int, fresh_shift: bool, events: Array[SimEve
 			_spawn(_queue.pop_front(), events)
 			_fill_queue()
 		return
-	if pressed & Commands.HOLD and _hold_available:
-		_do_hold(events)
-		if _topped_out:
-			return
+	if pressed & Commands.HOLD:
+		if not _hold_available:
+			events.append(SimEvent.new(SimEvent.HOLD_DENIED))
+		else:
+			_do_hold(events)
+			if _topped_out:
+				return
 	if pressed & Commands.HARD:
 		_hard_drop(events)
 		return
@@ -345,7 +348,7 @@ func _lock(events: Array[SimEvent]) -> void:
 	_active = null
 	_pieces += 1
 	_hold_available = true
-	events.append(SimEvent.new(SimEvent.LOCKED, {"kind": piece.kind}))
+	events.append(SimEvent.new(SimEvent.LOCKED, {"kind": piece.kind, "cells": piece.cells()}))
 	if _bottom_row(piece) >= SPAWN_ROW:
 		_top_out(events, "lock_out")
 		return

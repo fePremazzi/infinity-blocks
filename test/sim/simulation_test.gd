@@ -102,6 +102,15 @@ func test_hard_drop_locks_at_bottom_and_scores_two_per_row() -> void:
 	assert_object(sim.active_piece()).is_null()
 
 
+func test_locked_reports_the_cells_where_the_piece_landed() -> void:
+	var sim := _sim()
+	sim.step(0)
+	var locked := _find(sim.step(Commands.HARD), SimEvent.LOCKED)
+	var cells: Array = locked.data.cells
+	cells.sort()
+	assert_array(cells).is_equal([Vector2i(3, 0), Vector2i(4, 0), Vector2i(5, 0), Vector2i(6, 0)])
+
+
 # ARE de 6 ticks entre travar e a próxima Peça nascer.
 func test_next_piece_spawns_after_are() -> void:
 	var sim := _sim()
@@ -288,6 +297,16 @@ func test_hold_is_blocked_until_the_piece_locks() -> void:
 	_tap(sim, Commands.HOLD)
 	assert_int(sim.active_piece().kind).is_equal(Piece.Kind.L)
 	assert_int(sim.hold_piece()).is_equal(Piece.Kind.I)
+
+
+func test_denied_hold_emits_hold_denied_and_changes_nothing() -> void:
+	var sim := _sim()
+	sim.step(0)
+	_tap(sim, Commands.HOLD)
+	var events := sim.step(Commands.HOLD)
+	assert_array(_types(events)).contains([SimEvent.HOLD_DENIED])
+	assert_array(_types(events)).not_contains([SimEvent.HELD])
+	assert_int(sim.active_piece().kind).is_equal(Piece.Kind.L)
 
 
 func test_hold_after_lock_swaps_with_held_piece() -> void:
