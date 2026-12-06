@@ -16,6 +16,8 @@ var simulation: Simulation
 var concealed := false
 ## Peça fantasma (Opções › Geral).
 var show_ghost := true
+## Cor do vidro atrás das Peças.
+var glass := Palette.BOARD_GLASS
 var _dissolved: Board = null
 var _dissolve_time := 0.0
 
@@ -41,7 +43,7 @@ func _cell_pos(x: int, y: int) -> Vector2:
 
 func _draw() -> void:
 	var size := Vector2(Board.WIDTH * CELL, VISIBLE_ROWS * CELL)
-	draw_rect(Rect2(ORIGIN, size), Palette.BOARD_PANEL)
+	draw_rect(Rect2(ORIGIN, size), glass)
 	for x in range(1, Board.WIDTH):
 		draw_line(ORIGIN + Vector2(x * CELL, 0), ORIGIN + Vector2(x * CELL, size.y), Palette.GRID)
 	for y in range(1, VISIBLE_ROWS):

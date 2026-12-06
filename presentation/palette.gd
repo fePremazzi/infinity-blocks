@@ -5,6 +5,8 @@ class_name Palette
 const OUTLINE := Color("181425")
 const BACKGROUND := Color("0b0a14")
 const BOARD_PANEL := Color(0.05, 0.05, 0.1, 0.85)
+## Vidro do Tabuleiro: escuro o bastante para as Peças se destacarem, mas deixa ver o fundo rolando.
+const BOARD_GLASS := Color(0.05, 0.05, 0.1, 0.65)
 const GRID := Color(1, 1, 1, 0.04)
 const FRAME := Color("3a4466")
 ## Lixo: cinza, sem brilho de cor.
