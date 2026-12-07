@@ -19,6 +19,8 @@ var _driver: Driver
 var _tally: MatchTally
 var _mapper := InputMapper.new()
 var _board_view: BoardView
+var _fx: FxLayer
+var _shake := Shake.new()
 var _hud: HudView
 var _menu: VBoxContainer
 ## Opções abertas por cima da Pausa (null quando fechadas).
@@ -39,7 +41,10 @@ func _ready() -> void:
 	_hud.rules = _rules
 	_hud.next_count = Settings.data.get_value("next_count")
 	_board_view.show_ghost = Settings.data.get_value("ghost")
+	_fx = FxLayer.new()
+	_board_view.fx = _fx
 	add_child(_board_view)
+	add_child(_fx)
 	add_child(_hud)
 	_build_menu()
 	_new_match()
@@ -94,6 +99,7 @@ func _abandon() -> void:
 
 func _on_sim_events(_tick: int, events: Array[SimEvent]) -> void:
 	_tally.on_events(events)
+	_play_juice(events)
 	AudioDirector.on_sim_events(events)
 	AudioDirector.set_danger(not _ended and Danger.active(_driver.simulation.board()))
 	_update_background(_driver.simulation, false)
@@ -108,6 +114,29 @@ func _on_sim_events(_tick: int, events: Array[SimEvent]) -> void:
 		elif e.type == SimEvent.MODE_FINISHED:
 			_hud.overlay = HudView.Overlay.VICTORY
 			_end({M.MARATHON: "VITÓRIA", M.ULTRA: "TEMPO!"}.get(_config.mode, "FIM"))
+
+
+## Efeitos visuais e vibração dos eventos (JuiceMap), com as opções do momento.
+func _play_juice(events: Array[SimEvent]) -> void:
+	var flashes: bool = Settings.data.get_value("flashes")
+	var effects := JuiceMap.for_events(events, {
+		"shake": Settings.data.get_value("shake"), "flashes": flashes,
+		"vibration": Settings.data.get_value("vibration"),
+	})
+	_board_view.flashes = flashes
+	_fx.flashes = flashes
+	_board_view.apply(effects)
+	for e in effects:
+		match e.kind:
+			"shake":
+				_shake.start(e.px, e.frames, e.dir)
+			"trail":
+				_fx.trail(e.cells, e.rows, e.piece)
+			"dust":
+				_fx.dust(e.cells, e.piece)
+			"rumble":
+				for device in Input.get_connected_joypads():
+					Input.start_joy_vibration(device, e.strength, e.strength, e.ms / 1000.0)
 
 
 func _end(title: String) -> void:
@@ -214,6 +243,11 @@ func _quit_to_results() -> void:
 # --- Pausa, contagem e reinício --------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	# O tremor mexe só no Tabuleiro e nas partículas, em pixels inteiros.
+	var offset := Vector2(_shake.current())
+	_board_view.position = offset
+	_fx.position = offset
+	_shake.advance()
 	if _ended or _options != null:
 		return
 	if _hud.overlay == HudView.Overlay.CONFIRM_RESTART:

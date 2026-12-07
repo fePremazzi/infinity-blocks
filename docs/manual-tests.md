@@ -226,6 +226,21 @@ Use fone ou caixa de som. As escolhas de som e música são provisórias: anote 
 - [ ] **Sair**: pelo SAIR do menu e pelo X da janela o jogo fecha sem erro no terminal ("resources still in use").
 - [ ] **Créditos**: aparecem as músicas (oragus com CC BY 4.0, yd, TinyWorlds, Abstraction) e os sons da Kenney.
 
+## Fatia 7b: juice no Tabuleiro
+
+Nenhum efeito pode atrasar o jogo: a próxima Peça nasce no mesmo tempo de antes.
+
+- [ ] **Limpeza de linha** (~1/3 s): as linhas acendem no tom claro de cada bloco; os blocos se partem em estilhaços (pixels de 1 px e 2×2) que voam do centro para as bordas e caem; as linhas de cima descem de uma vez e quicam 1 px.
+- [ ] **Quadra e perfect clear**: estilhaços maiores e mais rápidos. **T-spin com linhas**: estilhaços com roxo.
+- [ ] **Hard drop**: um rastro vertical na cor da Peça (some em 6 frames), poeira de cristal saindo de baixo dela e o Tabuleiro desce 1 px por 2 frames.
+- [ ] **Travar**: a Peça acende no tom claro por 4 frames. **Lock delay**: parada no chão, a Peça escurece aos poucos até travar; mexer reinicia o lock delay e ela clareia de novo.
+- [ ] **Tremor**: Quadra e T-spin double/triple tremem 2 px; perfect clear e top-out 3 px. Só o Tabuleiro, a moldura e as partículas tremem; o HUD e o fundo ficam parados. Linhas simples, duplas e triplas não tremem.
+- [ ] **Tremor desligado** (Opções › Acessibilidade): nenhum tremor, nem no hard drop.
+- [ ] **Flashes desligados**: as linhas, a Peça travada e a poeira acendem só um pouco (1 tom), sem branco.
+- [ ] **Partículas**: nunca saem do Tabuleiro e da moldura; nítidas, sem borrão nem rotação; com várias Quadras seguidas o jogo continua a 60 FPS.
+- [ ] **Vibração** (controle): vibra em Quadra, T-spin double/triple (médio), perfect clear e top-out (forte); hard drop e limpezas simples não vibram. Opções › Controles › Vibração em 50% vibra mais fraco; em 0%, nada.
+- [ ] **Pausa no meio de uma limpeza**: ao voltar, o Tabuleiro está certo (sem linha fantasma).
+
 ---
 
 ## Problemas encontrados
