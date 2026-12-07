@@ -43,6 +43,7 @@ func _ready() -> void:
 	_board_view.show_ghost = Settings.data.get_value("ghost")
 	_fx = FxLayer.new()
 	_board_view.fx = _fx
+	AudioDirector.heartbeat.connect(_board_view.on_heartbeat)
 	add_child(_board_view)
 	add_child(_fx)
 	add_child(_hud)
@@ -101,7 +102,9 @@ func _on_sim_events(_tick: int, events: Array[SimEvent]) -> void:
 	_tally.on_events(events)
 	_play_juice(events)
 	AudioDirector.on_sim_events(events)
-	AudioDirector.set_danger(not _ended and Danger.active(_driver.simulation.board()))
+	var in_danger := not _ended and Danger.active(_driver.simulation.board())
+	AudioDirector.set_danger(in_danger)
+	_board_view.danger = in_danger
 	_update_background(_driver.simulation, false)
 	for e in events:
 		if e.type == SimEvent.LINES_CLEARED and e.data.lines > 0:
@@ -125,7 +128,9 @@ func _play_juice(events: Array[SimEvent]) -> void:
 	})
 	_board_view.flashes = flashes
 	_fx.flashes = flashes
+	_hud.flashes = flashes
 	_board_view.apply(effects)
+	_hud.apply(effects)
 	for e in effects:
 		match e.kind:
 			"shake":
@@ -134,6 +139,9 @@ func _play_juice(events: Array[SimEvent]) -> void:
 				_fx.trail(e.cells, e.rows, e.piece)
 			"dust":
 				_fx.dust(e.cells, e.piece)
+			"celebrate":
+				if e.type == "pc" and flashes:
+					Background.star_burst()
 			"rumble":
 				for device in Input.get_connected_joypads():
 					Input.start_joy_vibration(device, e.strength, e.strength, e.ms / 1000.0)
@@ -142,6 +150,7 @@ func _play_juice(events: Array[SimEvent]) -> void:
 func _end(title: String) -> void:
 	_ended = true
 	AudioDirector.set_danger(false)
+	_board_view.danger = false
 	_check_replay()
 	var saved := SaveStore.finish_match(_driver.simulation, _tally, _driver.replay)
 	await get_tree().create_timer(END_SECONDS).timeout

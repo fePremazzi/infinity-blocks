@@ -10,6 +10,9 @@ const JUMP_SECONDS := 1.0
 const STREAK_PART := 0.4
 const PULSE_SECONDS := 0.3
 const GLOW_SECONDS := 0.6
+## Perfect clear: estrelas estouram do centro da tela.
+const BURST_SECONDS := 1.2
+const BURST_STARS := 48
 ## O fundo fica um pouco escurecido para o Tabuleiro e o texto se destacarem.
 const DIM := 0.85
 ## Região dos menus.
@@ -22,6 +25,7 @@ var _offsets := [0.0, 0.0, 0.0]
 var _jump_left := 0.0
 var _pulse_left := 0.0
 var _glow_left := 0.0
+var _burst_left := 0.0
 var _constellation_lit := 0
 var _canvas: Node2D
 
@@ -74,6 +78,12 @@ func glow() -> void:
 		_glow_left = GLOW_SECONDS
 
 
+## Perfect clear: um anel de estrelas estoura do centro (só com flashes; quem chama decide).
+func star_burst() -> void:
+	if not _simple():
+		_burst_left = BURST_SECONDS
+
+
 func set_constellation(lit: int) -> void:
 	_constellation_lit = lit
 
@@ -90,6 +100,7 @@ func _process(delta: float) -> void:
 		_old_layers = []
 	_pulse_left = maxf(0.0, _pulse_left - delta)
 	_glow_left = maxf(0.0, _glow_left - delta)
+	_burst_left = maxf(0.0, _burst_left - delta)
 	_canvas.queue_redraw()
 
 
@@ -108,6 +119,26 @@ func _draw_background() -> void:
 		_draw_layers(_layers, light, 1.0, 0.0)
 	if region == "drift":
 		_draw_constellation()
+	if _burst_left > 0.0:
+		_draw_burst()
+
+
+func _draw_burst() -> void:
+	var t := 1.0 - _burst_left / BURST_SECONDS
+	# Começa já fora do Tabuleiro (o vidro esconderia) e se abre até as bordas da tela.
+	var radius := 90.0 + t * 260.0
+	var alpha := 1.0 - t * t
+	for i in BURST_STARS:
+		var dir := Vector2.from_angle(TAU * i / BURST_STARS + (i % 2) * 0.05)
+		var r := radius * (0.8 if i % 3 == 0 else 1.0)
+		var p := (Vector2(320, 184) + dir * r).round()
+		var c := Color(Palette.QUAD_TEXT if i % 2 == 0 else Color.WHITE, alpha)
+		# Cabeça em cruz de 3 px e um risco de 8 px para o centro, que vai apagando.
+		_canvas.draw_rect(Rect2(p + Vector2(-1, 0), Vector2(3, 1)), c)
+		_canvas.draw_rect(Rect2(p + Vector2(0, -1), Vector2(1, 3)), c)
+		for k in range(1, 9):
+			var q := (p - dir * k * 2.0).round()
+			_canvas.draw_rect(Rect2(q, Vector2(1, 1)), Color(c, alpha * (1.0 - k / 9.0)))
 
 
 func _draw_layers(layers: Array[Texture2D], light: float, alpha: float, streak: float) -> void:

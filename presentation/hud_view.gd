@@ -10,8 +10,6 @@ const HOLD_RECT := Rect2(160, 24, 56, 48)
 const NEXT_RECT := Rect2(424, 24, 72, 160)
 const STATS_RIGHT := 216.0
 const ACTION_TOP := 270.0
-const ACTION_SECONDS := 1.5
-const LINE_NAMES := ["", "SIMPLES", "DUPLA", "TRIPLA", "QUADRA"]
 const MODE_NAMES := {
 	MatchConfig.Mode.MARATHON: "MARATONA", MatchConfig.Mode.SPRINT: "SPRINT",
 	MatchConfig.Mode.ULTRA: "ULTRA", MatchConfig.Mode.INFINITE: "INFINITO",
@@ -42,13 +40,31 @@ const X1 := 8
 const X2 := 16
 const X3 := 24
 
+## Opções › Acessibilidade › Flashes: desligado, sem o brilho branco do texto e do hold.
+var flashes := true
+
 var _font: Font = MICRO
 var _action_lines: Array = []
-var _action_time := 0.0
+## Frames desde que o texto de ação apareceu (ActionText.FRAMES = acabou).
+var _action_frame := float(ActionText.FRAMES)
+var _b2b := ActionText.Chain.new()
+## Banner grande sobre o Tabuleiro: {text, left (s), seconds}.
+var _banner := {}
+var _hold_glow := 0.0
+var _hold_shake := 0.0
+
+const HOLD_GLOW_SECONDS := 0.25
+const HOLD_SHAKE_SECONDS := 0.15
 
 
 func _process(delta: float) -> void:
-	_action_time = maxf(0.0, _action_time - delta)
+	_action_frame = minf(_action_frame + delta * 60.0, ActionText.FRAMES)
+	if not _banner.is_empty():
+		_banner.left -= delta
+		if _banner.left <= 0.0:
+			_banner = {}
+	_hold_glow = maxf(0.0, _hold_glow - delta)
+	_hold_shake = maxf(0.0, _hold_shake - delta)
 	if _countdown == 0:
 		_go_time += delta
 		if _go_time >= GO_SECONDS:
@@ -66,21 +82,23 @@ func on_sim_events(_tick: int, events: Array[SimEvent]) -> void:
 
 
 func _show_action(d: Dictionary) -> void:
-	var lines: Array = []
-	var name: String = LINE_NAMES[d.lines]
-	if d.tspin != TSpin.NONE:
-		var spin := "MINI T-SPIN" if d.tspin == TSpin.MINI else "T-SPIN"
-		lines.append([(spin + " " + name).strip_edges(), Palette.TSPIN_TEXT])
-	elif d.lines > 0:
-		lines.append([name, Palette.QUAD_TEXT if d.lines == 4 else Palette.VALUE])
-	if d.b2b:
-		lines.append(["B2B", Palette.B2B_TEXT])
-	if d.combo >= 1:
-		lines.append(["COMBO x%d" % d.combo, Palette.VALUE])
-	if d.perfect_clear:
-		lines.append(["PERFECT CLEAR", Palette.QUAD_TEXT])
+	var lines := ActionText.lines(d, _b2b.on_clear(d))
+	if lines.is_empty():
+		return
 	_action_lines = lines
-	_action_time = ACTION_SECONDS
+	_action_frame = 0.0
+
+
+## Efeitos do JuiceMap que acontecem no HUD.
+func apply(effects: Array[Dictionary]) -> void:
+	for e in effects:
+		match e.kind:
+			"banner":
+				_banner = {"text": e.text, "left": e.seconds, "seconds": e.seconds}
+			"hold_glow":
+				_hold_glow = HOLD_GLOW_SECONDS
+			"hold_shake":
+				_hold_shake = HOLD_SHAKE_SECONDS
 
 
 func _text(pos: Vector2, text: String, size: int, color: Color, align := HORIZONTAL_ALIGNMENT_LEFT, width := -1.0) -> void:
@@ -102,7 +120,7 @@ const MODE_VEIL := Rect2(416, 196, 88, 24)
 func _draw() -> void:
 	draw_rect(STATS_VEIL, Palette.BOARD_GLASS)
 	draw_rect(MODE_VEIL, Palette.BOARD_GLASS)
-	_panel(HOLD_RECT)
+	_draw_hold_panel()
 	_panel(NEXT_RECT)
 	if simulation == null:
 		return
@@ -110,7 +128,7 @@ func _draw() -> void:
 		_draw_overlay()
 		return
 	if simulation.hold_piece() >= 0:
-		BlockPainter.piece_centered(self, HOLD_RECT.get_center(), 8, simulation.hold_piece())
+		BlockPainter.piece_centered(self, HOLD_RECT.get_center() + _hold_offset(), 8, simulation.hold_piece())
 	var next := simulation.next_pieces(next_count)
 	BlockPainter.piece_centered(self, Vector2(NEXT_RECT.get_center().x, NEXT_RECT.position.y + 22), 16, next[0])
 	for i in range(1, next.size()):
@@ -118,6 +136,7 @@ func _draw() -> void:
 	_text(Vector2(NEXT_RECT.position.x - 8, NEXT_RECT.end.y + 28), MODE_NAMES[mode], X1, Palette.LABEL, HORIZONTAL_ALIGNMENT_CENTER, NEXT_RECT.size.x + 16)
 	_draw_stats()
 	_draw_action()
+	_draw_banner()
 	_draw_overlay()
 	_draw_countdown()
 
@@ -155,14 +174,50 @@ func _draw_stats() -> void:
 
 
 func _draw_action() -> void:
-	if _action_time <= 0.0:
+	if _action_frame >= ActionText.FRAMES:
 		return
-	var alpha := minf(1.0, _action_time / 0.4)
+	var pose := ActionText.pose(int(_action_frame))
 	var y := ACTION_TOP
 	for line: Array in _action_lines:
 		var c: Color = line[1]
-		_text(Vector2(0, y), line[0], X2, Color(c, alpha), HORIZONTAL_ALIGNMENT_RIGHT, STATS_RIGHT)
+		if pose.glint and flashes:
+			c = c.lerp(Color.WHITE, 0.7)
+		_text(Vector2(pose.dx, y), line[0], X2, Color(c, pose.alpha), HORIZONTAL_ALIGNMENT_RIGHT, STATS_RIGHT)
 		y += 16.0
+
+
+## Hold: o painel brilha ao guardar e treme 1 px quando o hold é negado.
+func _hold_offset() -> Vector2:
+	if _hold_shake <= 0.0:
+		return Vector2.ZERO
+	return Vector2(1 if int(_hold_shake * 60.0) % 2 == 0 else -1, 0)
+
+
+func _draw_hold_panel() -> void:
+	var rect := HOLD_RECT
+	rect.position += _hold_offset()
+	_panel(rect)
+	if _hold_glow > 0.0:
+		var k := _hold_glow / HOLD_GLOW_SECONDS
+		var glow := Color(Palette.QUAD_TEXT, (0.35 if flashes else 0.12) * k)
+		draw_rect(rect, glow)
+
+
+## PERFECT CLEAR (2 s) e NÍVEL N (1 s): grandes e centralizados sobre o Tabuleiro; entram rápido
+## e somem no último quarto.
+func _draw_banner() -> void:
+	if _banner.is_empty() or overlay != Overlay.NONE:
+		return
+	var elapsed: float = _banner.seconds - _banner.left
+	var alpha := minf(1.0, _banner.left / (_banner.seconds * 0.25))
+	var pop := 1 if elapsed < 0.08 else 0
+	var color := Palette.QUAD_TEXT if _banner.text == "PERFECT CLEAR" else Palette.VALUE
+	if pop and flashes:
+		color = color.lerp(Color.WHITE, 0.6)
+	var size := X3  # "PERFECT CLEAR" na ×3 ocupa 156 px dos 160 do Tabuleiro
+	var y := 150.0 - pop
+	draw_rect(Rect2(BoardView.ORIGIN.x, y - size - 6, 160, size + 16), Color(Palette.BACKGROUND, 0.55 * alpha))
+	_text(Vector2(BoardView.ORIGIN.x, y), _banner.text, size, Color(color, alpha), HORIZONTAL_ALIGNMENT_CENTER, 160)
 
 
 func _draw_overlay() -> void:

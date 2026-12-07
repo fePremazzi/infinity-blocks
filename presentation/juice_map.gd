@@ -9,6 +9,10 @@ class_name JuiceMap
 ##   dust        {cells, piece}          poeira de cristal no impacto do hard drop
 ##   lock_flash  {cells, piece}          a Peça travada acende por 4 frames
 ##   rumble      {strength, ms}          vibração do controle, já escalada pela opção
+##   banner      {text, seconds}         texto grande sobre o Tabuleiro (PERFECT CLEAR, NÍVEL N)
+##   celebrate   {type}                  "quad" ou "pc" (o PC já cobre a Quadra do mesmo tick)
+##   hold_glow   {}                      o painel do hold brilha
+##   hold_shake  {}                      hold negado: o painel treme 1 px
 ## `settings`: {shake: bool, flashes: bool, vibration: 0–100}.
 
 const LOCK_FLASH_FRAMES := 4
@@ -39,11 +43,22 @@ static func for_events(events: Array[SimEvent], settings: Dictionary) -> Array[D
 					out.append({"kind": "shards", "rows": d.rows, "cells": d.cells,
 						"big": d.lines == 4 or d.perfect_clear, "tspin": d.tspin != TSpin.NONE})
 				if d.perfect_clear:
+					out.append({"kind": "banner", "text": "PERFECT CLEAR", "seconds": 2.0})
+					out.append({"kind": "celebrate", "type": "pc"})
+				elif d.lines == 4:
+					out.append({"kind": "celebrate", "type": "quad"})
+				if d.perfect_clear:
 					shake = _stronger(shake, {"kind": "shake", "px": 3, "frames": 15, "dir": Vector2i.ZERO})
 					rumble = {"kind": "rumble", "strength": 1.0, "ms": 400}
 				elif d.lines == 4 or tspin_big:
 					shake = _stronger(shake, {"kind": "shake", "px": 2, "frames": 10, "dir": Vector2i.ZERO})
 					rumble = {"kind": "rumble", "strength": 0.6, "ms": 200}
+			SimEvent.LEVEL_UP:
+				out.append({"kind": "banner", "text": "NÍVEL %d" % e.data.level, "seconds": 1.0})
+			SimEvent.HELD:
+				out.append({"kind": "hold_glow"})
+			SimEvent.HOLD_DENIED:
+				out.append({"kind": "hold_shake"})
 			SimEvent.TOP_OUT:
 				shake = _stronger(shake, {"kind": "shake", "px": 3, "frames": 15, "dir": Vector2i.ZERO})
 				rumble = {"kind": "rumble", "strength": 1.0, "ms": 500}
