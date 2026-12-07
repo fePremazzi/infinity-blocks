@@ -8,6 +8,9 @@ extends Node
 ##   assets/audio/sfx/thirdparty/sfx_<id>.wav       Kenney, convertidos por tools/audio/convert.ps1
 ##   assets/audio/music/thirdparty/mus_<slot>.ogg   música (slots: menu e as 6 Regiões)
 
+## Cada batida do Perigo, mesmo sem o som: a moldura do Tabuleiro pulsa junto (ticket 15).
+signal heartbeat
+
 const CROSSFADE_SECONDS := 1.0
 const SILENT_DB := -60.0
 const MUFFLE_HZ := 900.0
@@ -118,6 +121,7 @@ func _process(delta: float) -> void:
 	_heartbeat_left -= delta
 	if _heartbeat_left <= 0.0:
 		_heartbeat_left = HEARTBEAT_SECONDS
+		heartbeat.emit()
 		play("heartbeat")
 
 

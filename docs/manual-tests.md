@@ -241,6 +241,19 @@ Nenhum efeito pode atrasar o jogo: a próxima Peça nasce no mesmo tempo de ante
 - [ ] **Vibração** (controle): vibra em Quadra, T-spin double/triple (médio), perfect clear e top-out (forte); hard drop e limpezas simples não vibram. Opções › Controles › Vibração em 50% vibra mais fraco; em 0%, nada.
 - [ ] **Pausa no meio de uma limpeza**: ao voltar, o Tabuleiro está certo (sem linha fantasma).
 
+## Fatia 7c: textos, celebrações, Perigo e dissolução
+
+- [ ] **Texto de ação** (à esquerda, embaixo): entra deslizando da esquerda, brilha um instante, fica ~1,5 s e some dissolvendo. Simples não mostra nada; DUPLA, TRIPLA e QUADRA (ciano) sim; T-SPIN / T-SPIN MINI em roxo com o nome das linhas embaixo; B2B em dourado, e na sequência B2B X2, X3…; COMBO N em linha própria. Uma limpeza nova troca o texto na hora.
+- [ ] **NÍVEL N**: ao subir de nível, aparece grande sobre o Tabuleiro por ~1 s.
+- [ ] **Quadra**: uma faixa de luz ciano sobe pela moldura, de baixo para cima.
+- [ ] **Perfect clear**: PERFECT CLEAR grande sobre o Tabuleiro por ~2 s, moldura inteira acesa, explosão de partículas do centro do Tabuleiro e um estouro de estrelas com riscos no fundo.
+- [ ] **T-spin**: ao girar o T para dentro de um encaixe de T-spin, ele ganha um contorno roxo brilhante por um instante (antes de travar).
+- [ ] **Hold**: o painel do hold brilha ao guardar; apertar hold de novo na mesma Peça faz o painel tremer 1 px (e não guarda).
+- [ ] **Perigo**: com a pilha perto do topo, a moldura fica vermelha e pulsa junto com o batimento (1 por segundo); as 4 linhas de cima ganham um vermelho bem sutil. Saindo do Perigo, tudo some aos poucos.
+- [ ] **Infinito**: quando o Tabuleiro enche, as linhas se desfazem de cima para baixo e cada bloco vira um pixel que voa até uma estrela da constelação ∞.
+- [ ] **Flashes desligados**: sem brilho branco no texto e no banner; moldura da Quadra/PC acende só 1 tom; o Perigo fica com moldura vermelha fixa (sem pulsar); sem estouro de estrelas no fundo (a explosão de partículas continua).
+- [ ] **Fundo simples**: sem estouro de estrelas.
+
 ---
 
 ## Problemas encontrados

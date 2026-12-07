@@ -24,6 +24,15 @@ func spawn(pos: Vector2, vel: Vector2, color: Color, size: int, life: float, gra
 	_particles.append({"pos": pos, "vel": vel, "color": color, "size": size, "life": life, "age": 0.0, "gravity": gravity})
 
 
+## Partícula que voa até `target` em `seconds` (dissolução do Infinito: os pixels sobem até as
+## estrelas). É a única que pode sair do Tabuleiro.
+func spawn_to(pos: Vector2, target: Vector2, color: Color, seconds: float) -> void:
+	if _particles.size() >= CAP:
+		_particles.pop_front()
+	_particles.append({"pos": pos, "vel": Vector2.ZERO, "color": color, "size": 2, "life": seconds, "age": 0.0,
+		"gravity": 0.0, "from": pos, "to": target})
+
+
 func alive_count() -> int:
 	return _particles.size()
 
@@ -38,6 +47,12 @@ func advance(delta: float) -> void:
 	for p in _particles:
 		p.age += delta
 		if p.age >= p.life:
+			continue
+		if p.has("to"):
+			# Sai devagar, acelera e pousa na estrela.
+			var t: float = p.age / p.life
+			p.pos = p.from.lerp(p.to, smoothstep(0.0, 1.0, t))
+			alive.append(p)
 			continue
 		p.vel.y += p.gravity * delta
 		p.pos += p.vel * delta
@@ -59,7 +74,7 @@ func _draw() -> void:
 		var k: float = 1.0 - s.age / s.life
 		draw_rect(s.rect, Color(s.color, 0.5 * k))
 	for p in _particles:
-		var fade: float = clampf((p.life - p.age) / (p.life * 0.3), 0.0, 1.0)
+		var fade: float = 1.0 if p.has("to") else clampf((p.life - p.age) / (p.life * 0.3), 0.0, 1.0)
 		draw_rect(Rect2(p.pos.floor(), Vector2(p.size, p.size)), Color(p.color, p.color.a * fade))
 
 
