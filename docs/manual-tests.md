@@ -273,7 +273,7 @@ Gere o build com `GODOT_BIN=<seu Godot console> bash tools/build_windows.sh 0.1.
 - [ ] **Propriedades › Detalhes** do .exe: produto "Infinity Blocks", empresa "fePremazzi", versão do arquivo 0.1.0.0, versão do produto 0.1.0-beta.1.
 - [ ] **Menu**: "v0.1.0-beta.1" pequeno no canto de baixo à direita.
 - [ ] **SmartScreen**: o Windows avisa ("O Windows protegeu o computador") por ser um .exe sem assinatura; "Mais informações › Executar assim mesmo" abre o jogo.
-- [ ] **Tudo do jogo funciona no build**: Créditos (lidos do CREDITS.md dentro do .pck), as duas línguas, músicas e efeitos, Regiões, recordes salvos em `%APPDATA%\Godotpp_userdata\Infinity Blocks`.
+- [ ] **Tudo do jogo funciona no build**: Créditos (lidos do CREDITS.md dentro do .pck), as duas línguas, músicas e efeitos, Regiões, recordes salvos em `%APPDATA%\Godot\app_userdata\Infinity Blocks`.
 - [ ] Sair pelo SAIR e pelo X fecha sem travar.
 
 ---
