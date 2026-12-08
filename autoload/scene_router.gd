@@ -19,6 +19,8 @@ var _busy := false
 
 
 func _ready() -> void:
+	# Primeira linha do log: identifica o build (o teste de fumaça do build confere).
+	print("Infinity Blocks v%s" % ProjectSettings.get_setting("application/config/version", ""))
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_fade = ColorRect.new()

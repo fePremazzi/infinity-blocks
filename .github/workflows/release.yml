@@ -1,0 +1,119 @@
+name: Release
+
+# Uma tag vX.Y.Z (ou vX.Y.Z-beta.N) gera o build Windows, publica um GitHub Release com o zip e,
+# quando o itch.io estiver configurado (fatia 9b), envia com o butler: canal "windows" para
+# versões estáveis e "windows-beta" para as que têm sufixo.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versão sem o "v" (só gera o build, não publica)'
+        required: true
+        default: '0.0.0-dev'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Windows
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - id: version
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then v="${GITHUB_REF_NAME#v}"; else v="${{ inputs.version }}"; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .ci/godot
+            .ci/Godot_v4.4.1-stable_export_templates.tpz
+            .ci/tools
+          key: godot-4.4.1-stable-release-${{ runner.os }}
+
+      - name: Instalar Godot 4.4.1
+        run: tools/ci/install_godot.sh
+
+      - name: Testes gdUnit4
+        run: tools/run_tests.sh
+
+      - name: Build
+        run: tools/build_windows.sh "${{ steps.version.outputs.version }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InfinityBlocks-windows
+          path: |
+            build/InfinityBlocks-v*-windows.zip
+            build/smoke.log
+
+  github-release:
+    name: GitHub Release
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: InfinityBlocks-windows
+          path: dist
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          # Notas: a seção da versão no CHANGELOG.md; uma beta usa a da versão base (0.1.0-beta.1 -> 0.1.0).
+          base="${VERSION%%-*}"
+          awk -v v="$VERSION" -v b="$base" '
+            /^## \[/ { if (on) exit; on = (index($0, "[" v "]") || index($0, "[" b "]")); next }
+            on { print }' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Infinity Blocks v$VERSION" > notes.md
+          flags=""
+          case "$VERSION" in *-*) flags="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/InfinityBlocks-v*-windows.zip \
+            --title "Infinity Blocks v$VERSION" --notes-file notes.md $flags
+
+  itch:
+    name: itch.io
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    # Aprovação manual e a chave do butler ficam no environment "release" (fatia 9b).
+    environment: release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: InfinityBlocks-windows
+          path: dist
+      - name: Enviar com o butler
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ] || [ -z "$ITCH_TARGET" ]; then
+            echo "itch.io ainda não configurado (BUTLER_API_KEY e ITCH_TARGET): pulando."
+            exit 0
+          fi
+          channel="windows"
+          case "$VERSION" in *-*) channel="windows-beta" ;; esac
+          curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler && chmod +x butler/butler
+          mkdir -p upload && unzip -q dist/InfinityBlocks-v*-windows.zip -d upload
+          ./butler/butler push upload "$ITCH_TARGET:$channel" --userversion "$VERSION"

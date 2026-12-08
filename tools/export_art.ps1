@@ -20,7 +20,10 @@ $generators = @(
     @("tools/aseprite/gen/micro.lua", "art/fonts/micro.aseprite"),
     @("tools/aseprite/gen/regions.lua", "art/regions"),
     @("tools/aseprite/gen/logo.lua", "art/logo/logo.aseprite", "kind=logo"),
-    @("tools/aseprite/gen/logo.lua", "art/icons/icon.aseprite", "kind=icon")
+    @("tools/aseprite/gen/logo.lua", "art/icons/icon.aseprite", "kind=icon"),
+    @("tools/aseprite/gen/logo.lua", "art/icons/icon_16.aseprite", "kind=icon", "size=16"),
+    @("tools/aseprite/gen/logo.lua", "art/icons/icon_32.aseprite", "kind=icon", "size=32"),
+    @("tools/aseprite/gen/logo.lua", "art/icons/icon_48.aseprite", "kind=icon", "size=48")
 )
 # O ícone sai em 256x256 (desenhado em 64x64).
 $scales = @{ "icons" = 4 }
@@ -56,6 +59,9 @@ Get-ChildItem art -Recurse -Filter *.aseprite | Where-Object { $_.FullName -notm
     # Regiões: uma PNG por camada (<id>_far, <id>_mid, <id>_near) para o parallax.
     $arguments = if ($folder -eq "regions") {
         @("-b", "--split-layers", $_.FullName, "--save-as", ($targets[$folder] + "/" + $_.BaseName + "_{layer}.png"))
+    } elseif ($_.BaseName -match "^icon_\d+$") {
+        # tamanhos pequenos do .ico: no próprio tamanho
+        @("-b", $_.FullName, "--save-as", $dest)
     } elseif ($scales.ContainsKey($folder)) {
         @("-b", $_.FullName, "--scale", "$($scales[$folder])", "--save-as", $dest)
     } else { @("-b", $_.FullName, "--save-as", $dest) }
@@ -63,6 +69,9 @@ Get-ChildItem art -Recurse -Filter *.aseprite | Where-Object { $_.FullName -notm
     $manifest[$rel] = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower()
     Write-Host "exportado $rel -> $dest"
 }
+# Ícone do .exe (16, 32, 48 e 256 px) a partir das PNGs do ícone.
+& python -I (Join-Path $root "tools/make_ico.py")
+if ($LASTEXITCODE -ne 0) { throw "falhou: make_ico.py" }
 $json = ($manifest | ConvertTo-Json) -replace "`r`n", "`n"
 [IO.File]::WriteAllText((Join-Path $root "assets/art_manifest.json"), $json + "`n", (New-Object Text.UTF8Encoding $false))
 Write-Host "manifesto: $($manifest.Count) arquivos"
