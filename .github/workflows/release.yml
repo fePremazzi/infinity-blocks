@@ -6,6 +6,14 @@ name: Release
 on:
   push:
     tags: ['v*']
+  # PR que mexe no build: roda só o job de build (não publica), para pegar problema antes da tag.
+  pull_request:
+    paths:
+      - '.github/workflows/release.yml'
+      - 'tools/build_windows.sh'
+      - 'tools/ci/**'
+      - 'export_presets.cfg'
+      - 'assets/icons/**'
   workflow_dispatch:
     inputs:
       version:
@@ -33,7 +41,11 @@ jobs:
 
       - id: version
         run: |
-          if [ "${{ github.event_name }}" = "push" ]; then v="${GITHUB_REF_NAME#v}"; else v="${{ inputs.version }}"; fi
+          case "${{ github.event_name }}" in
+            push) v="${GITHUB_REF_NAME#v}" ;;
+            pull_request) v="0.0.0-pr.${{ github.event.number }}" ;;
+            *) v="${{ inputs.version }}" ;;
+          esac
           echo "version=$v" >> "$GITHUB_OUTPUT"
 
       - uses: actions/cache@v4
