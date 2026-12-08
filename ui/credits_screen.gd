@@ -35,17 +35,17 @@ static func lines(rows: Array[Dictionary]) -> Array[Control]:
 	gap.custom_minimum_size = Vector2(0, 340)
 	out.append(gap)
 	out.append(LogoView.make(2))
-	out.append(UiKit.label("UM JOGO DE " + AUTHOR.to_upper(), 12))
+	out.append(UiKit.label(Loc.f("CREDITS_BY", [AUTHOR.to_upper()]), 12))
 	if not rows.is_empty():
 		out.append(UiKit.label(" ", 12))
-		out.append(UiKit.label("ASSETS DE TERCEIROS", 14, Palette.B2B_TEXT))
+		out.append(UiKit.label(Loc.t("CREDITS_THIRD_PARTY"), 14, Palette.B2B_TEXT))
 		for row: Dictionary in rows:
 			out.append(UiKit.label("%s — %s" % [row.asset, row.author], 12))
 			out.append(UiKit.label("%s · %s · %s" % [row.use, row.license, row.url], 8, Palette.LABEL))
 	out.append(UiKit.label(" ", 12))
-	out.append(UiKit.label("LICENÇAS", 14, Palette.B2B_TEXT))
-	out.append(UiKit.label("Código: MIT · Arte e música próprias: todos os direitos reservados", 8, Palette.LABEL))
-	out.append(UiKit.label("Assets de terceiros: licença de cada um, acima", 8, Palette.LABEL))
+	out.append(UiKit.label(Loc.t("CREDITS_LICENSES"), 14, Palette.B2B_TEXT))
+	out.append(UiKit.label(Loc.t("CREDITS_OWN"), 8, Palette.LABEL))
+	out.append(UiKit.label(Loc.t("CREDITS_OTHERS"), 8, Palette.LABEL))
 	if ITCH_URL != "":
 		out.append(UiKit.label(ITCH_URL, 10))
 	var end := Control.new()

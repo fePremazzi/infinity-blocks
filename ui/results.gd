@@ -11,7 +11,7 @@ func _ready() -> void:
 	var rec: Dictionary = p.get("record", {})
 	var config: MatchConfig = p.get("config", MatchConfig.new())
 	var mode := config.mode
-	var children: Array = [UiKit.label(p.get("title", "FIM"), 24)]
+	var children: Array = [UiKit.label(tr(p.get("title", "RESULT_END")), 24)]
 	var main := ""
 	var extras: Array[String] = []
 	var time_ms: int = rec.get("time_ms", 0)
@@ -19,30 +19,30 @@ func _ready() -> void:
 	match mode:
 		M.SPRINT:
 			main = UiKit.clock_ms(time_ms)
-			extras = ["PEÇAS %d" % pieces, "PPS %s" % UiKit.pps(pieces, time_ms)]
+			extras = [tr("RESULT_PIECES") % pieces, "PPS %s" % UiKit.pps(pieces, time_ms)]
 		M.ULTRA:
-			main = "%d PONTOS" % rec.get("score", 0)
-			extras = ["LINHAS %d" % rec.get("lines", 0), "PPS %s" % UiKit.pps(pieces, time_ms)]
+			main = tr("RESULT_POINTS") % rec.get("score", 0)
+			extras = [tr("RESULT_LINES") % rec.get("lines", 0), "PPS %s" % UiKit.pps(pieces, time_ms)]
 		M.INFINITE:
-			main = "%d LINHAS" % rec.get("lines", 0)
-			extras = ["PEÇAS %d" % pieces, "TEMPO %s" % UiKit.clock_ms(time_ms)]
+			main = tr("RESULT_LINES_TOTAL") % rec.get("lines", 0)
+			extras = [tr("RESULT_PIECES") % pieces, tr("RESULT_TIME") % UiKit.clock_ms(time_ms)]
 		_:
-			main = "%d PONTOS" % rec.get("score", 0)
-			extras = ["NÍVEL %d" % rec.get("level", 1), "LINHAS %d" % rec.get("lines", 0),
-				"TEMPO %s" % UiKit.clock_ms(time_ms)]
+			main = tr("RESULT_POINTS") % rec.get("score", 0)
+			extras = [tr("RESULT_LEVEL") % rec.get("level", 1), tr("RESULT_LINES") % rec.get("lines", 0),
+				tr("RESULT_TIME") % UiKit.clock_ms(time_ms)]
 	children.append(UiKit.label(main, 20, Palette.QUAD_TEXT))
 	var rank: int = p.get("rank", 0)
 	if rank > 0:
 		AudioDirector.play("jingle_record")
-		children.append(UiKit.label("NOVO RECORDE #%d" % rank, 12, Palette.B2B_TEXT))
+		children.append(UiKit.label(tr("RESULT_NEW_RECORD") % rank, 12, Palette.B2B_TEXT))
 	children.append(UiKit.label("   ·   ".join(extras), 10, Palette.LABEL))
-	children.append(UiKit.label("QUADRAS %d   ·   T-SPINS %d   ·   MAIOR COMBO %d" % [
+	children.append(UiKit.label(tr("RESULT_SUMMARY") % [
 		rec.get("quads", 0), rec.get("tspins", 0), rec.get("max_combo", 0)], 10, Palette.LABEL))
 	children.append(Control.new())
-	var again := UiKit.button("JOGAR DE NOVO", func() -> void: SceneRouter.goto(SceneRouter.MATCH, {"config": config}))
+	var again := UiKit.button(tr("RESULT_AGAIN"), func() -> void: SceneRouter.goto(SceneRouter.MATCH, {"config": config}))
 	children.append(again)
-	children.append(UiKit.button("TROCAR MODO", func() -> void: SceneRouter.goto(SceneRouter.MODE_SELECT, {"mode": mode})))
-	children.append(UiKit.button("MENU", func() -> void: SceneRouter.goto(SceneRouter.MENU)))
+	children.append(UiKit.button(tr("RESULT_CHANGE_MODE"), func() -> void: SceneRouter.goto(SceneRouter.MODE_SELECT, {"mode": mode})))
+	children.append(UiKit.button(tr("RESULT_MENU"), func() -> void: SceneRouter.goto(SceneRouter.MENU)))
 	for c: Control in children:
 		if c is Button:
 			c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

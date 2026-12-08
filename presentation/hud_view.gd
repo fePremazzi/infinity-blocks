@@ -10,10 +10,6 @@ const HOLD_RECT := Rect2(160, 24, 56, 48)
 const NEXT_RECT := Rect2(424, 24, 72, 160)
 const STATS_RIGHT := 216.0
 const ACTION_TOP := 270.0
-const MODE_NAMES := {
-	MatchConfig.Mode.MARATHON: "MARATONA", MatchConfig.Mode.SPRINT: "SPRINT",
-	MatchConfig.Mode.ULTRA: "ULTRA", MatchConfig.Mode.INFINITE: "INFINITO",
-}
 const GO_SECONDS := 0.5
 const COUNT_CENTER := Vector2(320, 170)
 
@@ -133,7 +129,7 @@ func _draw() -> void:
 	BlockPainter.piece_centered(self, Vector2(NEXT_RECT.get_center().x, NEXT_RECT.position.y + 22), 16, next[0])
 	for i in range(1, next.size()):
 		BlockPainter.piece_centered(self, Vector2(NEXT_RECT.get_center().x, NEXT_RECT.position.y + 42 + i * 22), 8, next[i])
-	_text(Vector2(NEXT_RECT.position.x - 8, NEXT_RECT.end.y + 28), MODE_NAMES[mode], X1, Palette.LABEL, HORIZONTAL_ALIGNMENT_CENTER, NEXT_RECT.size.x + 16)
+	_text(Vector2(NEXT_RECT.position.x - 8, NEXT_RECT.end.y + 28), Loc.t(UiKit.MODE_NAMES[mode]), X1, Palette.LABEL, HORIZONTAL_ALIGNMENT_CENTER, NEXT_RECT.size.x + 16)
 	_draw_stats()
 	_draw_action()
 	_draw_banner()
@@ -152,23 +148,23 @@ func _stats() -> Array:
 	var sim := simulation
 	match mode:
 		MatchConfig.Mode.SPRINT:
-			return [["RESTAM", str(maxi(0, rules.sprint_lines - sim.lines()))],
-				["PEÇAS", str(sim.pieces())], ["TEMPO", _clock(t)]]
+			return [["HUD_LEFT", str(maxi(0, rules.sprint_lines - sim.lines()))],
+				["HUD_PIECES", str(sim.pieces())], ["HUD_TIME", _clock(t)]]
 		MatchConfig.Mode.ULTRA:
-			return [["PONTOS", str(sim.score())], ["LINHAS", str(sim.lines())],
-				["TEMPO", _clock(maxi(0, rules.ultra_ticks - t))]]
+			return [["HUD_SCORE", str(sim.score())], ["HUD_LINES", str(sim.lines())],
+				["HUD_TIME", _clock(maxi(0, rules.ultra_ticks - t))]]
 		MatchConfig.Mode.INFINITE:
-			return [["LINHAS", str(sim.lines())], ["PEÇAS", str(sim.pieces())],
-				["NÍVEL", str(sim.level())], ["TEMPO", _clock(t)]]
-	return [["PONTOS", str(sim.score())], ["NÍVEL", str(sim.level())],
-		["LINHAS", str(sim.lines())], ["TEMPO", _clock(t)]]
+			return [["HUD_LINES", str(sim.lines())], ["HUD_PIECES", str(sim.pieces())],
+				["HUD_LEVEL", str(sim.level())], ["HUD_TIME", _clock(t)]]
+	return [["HUD_SCORE", str(sim.score())], ["HUD_LEVEL", str(sim.level())],
+		["HUD_LINES", str(sim.lines())], ["HUD_TIME", _clock(t)]]
 
 
 func _draw_stats() -> void:
 	var stats := _stats()
 	var y := 100.0
 	for s: Array in stats:
-		_text(Vector2(0, y), s[0], X1, Palette.LABEL, HORIZONTAL_ALIGNMENT_RIGHT, STATS_RIGHT)
+		_text(Vector2(0, y), tr(s[0]), X1, Palette.LABEL, HORIZONTAL_ALIGNMENT_RIGHT, STATS_RIGHT)
 		_text(Vector2(0, y + 16), s[1], X2, Palette.VALUE, HORIZONTAL_ALIGNMENT_RIGHT, STATS_RIGHT)
 		y += 36.0
 
@@ -228,25 +224,25 @@ func _draw_overlay() -> void:
 	var hint := ""
 	match overlay:
 		Overlay.PAUSED:
-			title = "PAUSADO"
+			title = tr("HUD_PAUSED")
 		Overlay.CONFIRM_QUIT:
-			title = "SAIR DA PARTIDA?"
+			title = tr("HUD_QUIT_MATCH")
 		Overlay.GAME_OVER:
-			title = "FIM DE JOGO"
-			detail = "%d PONTOS" % simulation.score() if mode == MatchConfig.Mode.ULTRA else ""
+			title = tr("HUD_GAME_OVER")
+			detail = tr("HUD_POINTS") % simulation.score() if mode == MatchConfig.Mode.ULTRA else ""
 		Overlay.VICTORY:
 			match mode:
 				MatchConfig.Mode.SPRINT:
-					title = "COMPLETO!"
+					title = tr("HUD_COMPLETE")
 					detail = _clock(simulation.game_ticks())
 				MatchConfig.Mode.ULTRA:
-					title = "TEMPO!"
-					detail = "%d PONTOS" % simulation.score()
+					title = tr("HUD_TIME_UP")
+					detail = tr("HUD_POINTS") % simulation.score()
 				_:
-					title = "VITÓRIA!"
+					title = tr("HUD_VICTORY")
 		Overlay.CONFIRM_RESTART:
-			title = "REINICIAR?"
-			hint = "R CONFIRMA - ESC VOLTA"
+			title = tr("HUD_RESTART_ASK")
+			hint = tr("HUD_RESTART_HINT")
 	if overlay != Overlay.NONE:
 		var a := 0.92 if overlay in [Overlay.PAUSED, Overlay.CONFIRM_RESTART, Overlay.CONFIRM_QUIT] else 0.6
 		draw_rect(Rect2(BoardView.ORIGIN, Vector2(160, 320)), Color(Palette.BACKGROUND, a))

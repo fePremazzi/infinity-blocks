@@ -41,6 +41,10 @@ window/stretch/scale_mode="integer"
 
 enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/strings.pt_BR.translation", "res://locale/strings.en.translation")
+
 [physics]
 
 common/physics_ticks_per_second=60

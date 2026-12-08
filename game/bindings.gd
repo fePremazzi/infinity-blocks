@@ -191,7 +191,7 @@ static func name_of(device: Device, code: int) -> String:
 		return "—"
 	if device == Device.KEYBOARD:
 		return OS.get_keycode_string(code as Key).to_upper()
-	return JOY_NAMES.get(code, "BOTÃO %d" % code)
+	return JOY_NAMES.get(code, Loc.f("BIND_BUTTON", [code]))
 
 
 ## O bind de um evento de entrada para o dispositivo em captura, ou EMPTY se não servir

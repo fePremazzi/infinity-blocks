@@ -5,10 +5,10 @@ extends Control
 const M := MatchConfig.Mode
 const MODES := [M.MARATHON, M.SPRINT, M.ULTRA, M.INFINITE]
 const RULE_TEXT := {
-	M.MARATHON: "complete o nível 15",
-	M.SPRINT: "40 linhas no menor tempo",
-	M.ULTRA: "mais pontos em 2 minutos",
-	M.INFINITE: "sem fim, sem pressa",
+	M.MARATHON: "MODE_RULE_MARATHON",
+	M.SPRINT: "MODE_RULE_SPRINT",
+	M.ULTRA: "MODE_RULE_ULTRA",
+	M.INFINITE: "MODE_RULE_INFINITE",
 }
 
 ## Último nível escolhido em cada modo, entre visitas à tela.
@@ -19,7 +19,7 @@ var _cards := {}
 
 func _ready() -> void:
 	UiKit.setup(self)
-	var children: Array = [UiKit.label("ESCOLHA O MODO", 16), Control.new()]
+	var children: Array = [UiKit.label(tr("SELECT_TITLE"), 16), Control.new()]
 	for mode: int in MODES:
 		var card := UiKit.button("", _start.bind(mode), 300)
 		card.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -34,13 +34,13 @@ func _ready() -> void:
 
 func _refresh() -> void:
 	for mode: int in MODES:
-		var text: String = "%s  ·  %s" % [UiKit.MODE_NAMES[mode], RULE_TEXT[mode]]
+		var text: String = "%s  ·  %s" % [tr(UiKit.MODE_NAMES[mode]), tr(RULE_TEXT[mode])]
 		if levels.has(mode):
-			var word := "NÍVEL" if mode == M.MARATHON else "VELOCIDADE"
+			var word := tr("SELECT_LEVEL") if mode == M.MARATHON else tr("SELECT_SPEED")
 			text += "\n%s ◀ %d ▶" % [word, levels[mode]]
 		var best := _best_text(mode)
 		if best != "":
-			text += "\nRECORDE: " + best
+			text += "\n" + tr("SELECT_BEST") % best
 		_cards[mode].text = text
 
 
@@ -50,7 +50,7 @@ static func _best_text(mode: int) -> String:
 		return ""
 	if mode == M.SPRINT:
 		return UiKit.clock_ms(best.time_ms)
-	return "%d pontos" % best.score
+	return Loc.f("SELECT_POINTS", [best.score])
 
 
 func _focused_mode() -> int:

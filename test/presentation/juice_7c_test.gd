@@ -3,6 +3,10 @@ extends GdUnitTestSuite
 ## TSpinHint, batimento do AudioDirector e partículas com alvo.
 
 
+func before_test() -> void:
+	TranslationServer.set_locale("pt_BR")
+
+
 func _clear(lines: int, tspin := TSpin.NONE, b2b := false, combo := 0, pc := false) -> Dictionary:
 	return {"lines": lines, "tspin": tspin, "b2b": b2b, "combo": combo, "perfect_clear": pc}
 
