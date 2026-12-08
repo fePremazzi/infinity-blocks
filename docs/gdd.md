@@ -222,6 +222,7 @@ Fontes:
 - [Exportação Windows e itch.io](../.scratch/infinity-blocks/issues/06-distribuicao-itch-io.md)
 
 - **Exportação:** x86_64, com o `.pck` separado do `.exe`. O rcedit aplica ícone e metadados. O build sai sem assinatura, com o aviso do SmartScreen na página.
+  - Feito na fatia 9a: `tools/build_windows.sh [versão]` instala os templates padrão (SHA-512) e o rcedit 2.0.0 (SHA-256), injeta a versão em `config/version`, exporta o preset `Windows`, aplica o `.ico` (16, 32, 48 e 256 px, gerado do Aseprite) e os metadados, roda o build em headless como teste de fumaça e monta o zip. O Menu mostra a versão.
 - **CI:**
   - `ci.yml` roda em ubuntu e windows.
   - `release.yml` roda a cada tag e publica com o butler nos canais `windows` e `windows-beta`.
@@ -244,7 +245,7 @@ Itens provisórios ou ainda não verificados. Não são decisões abertas: cada 
 | rcedit em CI headless; `--import` num checkout limpo | validar no primeiro `release.yml` | [Exportação](../.scratch/infinity-blocks/issues/06-distribuicao-itch-io.md) |
 | Nomes e cores das Regiões | podem mudar depois da arte final | [Direção de arte](../.scratch/infinity-blocks/issues/07-ambientacao-e-direcao-de-arte.md) |
 | Editor e templates Godot padrão | instalar antes do primeiro commit de código | [Arquitetura](../.scratch/infinity-blocks/issues/09-arquitetura-do-jogo.md) |
-| `CREDITS.md` dentro do `.pck` | o preset de exportação inclui `CREDITS.md` no `include_filter` (a tela de Créditos lê `res://CREDITS.md`) | fatia 5b |
+| `CREDITS.md` dentro do `.pck` | o preset de exportação inclui `CREDITS.md` no `include_filter` (a tela de Créditos lê `res://CREDITS.md`) | feito na fatia 9a (`test/build/export_test.gd` confere) |
 
 ## 15. Ajustes feitos na montagem
 

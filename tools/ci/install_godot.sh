@@ -21,6 +21,12 @@ case "$(uname -s)" in
   *) echo "Sistema não suportado: $(uname -s)"; exit 1 ;;
 esac
 
+# Já tem um Godot 4.4.1 apontado (máquina de desenvolvimento): usa esse.
+if [ -n "${GODOT_BIN:-}" ] && [ -x "$GODOT_BIN" ]; then
+  "$GODOT_BIN" --version
+  return 0 2>/dev/null || exit 0
+fi
+
 mkdir -p "$DEST"
 if [ ! -f "$DEST/$BIN" ]; then
   curl -fsSL -o "$DEST/$ZIP" "$BASE/$ZIP"

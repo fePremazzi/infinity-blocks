@@ -1,7 +1,10 @@
 {
     "art/fonts/micro.aseprite":  "3d721d8d19e873df9a17aedd02127c9df4606193f604d350b9b4d822de617bb5",
     "art/frames/frames.aseprite":  "b309d3011f8b8f04ab28571b05bb451c605a746c03964e1ed7e3a40505a1b5f7",
-    "art/icons/icon.aseprite":  "1804289741b610c5030f5d0c35a828e1c0abdbeb35cadb6667a97f3b9758aa73",
+    "art/icons/icon.aseprite":  "8b6cb0563468ca1b4c99aad251f01e5a126a77063cd0eccc4ef1c0d0bb6876a4",
+    "art/icons/icon_16.aseprite":  "44fd80170a7f68a1113ddc3fd1653dcf66bbbc0d3f4c4842111a82e718ec68ab",
+    "art/icons/icon_32.aseprite":  "3eab7cdd9fa0b908f57076078cb9c31ee4bf4eca6e27a26a034707b3aa0f7c17",
+    "art/icons/icon_48.aseprite":  "21009a7e2911ae1d950e09a2ae4c7cb37aa67d9ee22857b03f7ccdf289ca0e71",
     "art/logo/logo.aseprite":  "13b6147333a9086d9ec05d67ac29dca63a5351acdfdbbc31a0d65d0fdac6697b",
     "art/pieces/blocks.aseprite":  "090d67660c7ad62fd3c26a298fca86a5db8b0e5bf17345105de9251cd4244bb5",
     "art/regions/drift.aseprite":  "2d45f3cb906944ec2185fcb9d8baa52a34c4abf5953434be81d787ce135086b5",
