@@ -2,17 +2,6 @@ extends Control
 ## Primeiro boot (ticket 16): confirma o idioma (detectado do sistema) e mostra o aviso de
 ## fotossensibilidade com um botão para desligar os flashes. Uma vez só; depois, tudo fica nas Opções.
 
-const WARNING := {
-	"pt_BR": ["AVISO DE FOTOSSENSIBILIDADE",
-		"Este jogo tem luzes piscando e padrões que podem causar\nconvulsões em pessoas com epilepsia fotossensível.\nSe sentir tontura, visão alterada ou espasmos, pare de jogar\ne procure um médico. Os flashes podem ser desligados abaixo\ne a qualquer momento nas Opções."],
-	"en": ["PHOTOSENSITIVITY WARNING",
-		"This game contains flashing lights and patterns that may\ntrigger seizures in people with photosensitive epilepsy.\nIf you feel dizzy, have altered vision or twitching, stop\nplaying and see a doctor. Flashes can be turned off below\nand at any time in the Options."],
-}
-const TEXT := {
-	"pt_BR": {"language": "IDIOMA", "flashes_on": "FLASHES: LIGADOS", "flashes_off": "FLASHES: DESLIGADOS", "continue": "CONTINUAR"},
-	"en": {"language": "LANGUAGE", "flashes_on": "FLASHES: ON", "flashes_off": "FLASHES: OFF", "continue": "CONTINUE"},
-}
-
 var _language: Button
 var _title: Label
 var _warning: Label
@@ -44,12 +33,11 @@ static func detect_language(system_language: String) -> String:
 
 func _refresh() -> void:
 	var lang: String = Settings.data.get_value("language")
-	var t: Dictionary = TEXT[lang]
-	_language.text = "%s: ◀ %s ▶" % [t.language, OptionsPanel.LANGUAGES[lang]]
-	_title.text = WARNING[lang][0]
-	_warning.text = WARNING[lang][1]
-	_flashes.text = t.flashes_on if Settings.data.get_value("flashes") else t.flashes_off
-	_continue.text = t.continue
+	_language.text = "%s: ◀ %s ▶" % [tr("OPT_LANGUAGE"), OptionsPanel.LANGUAGES[lang]]
+	_title.text = tr("BOOT_WARNING_TITLE")
+	_warning.text = tr("BOOT_WARNING_TEXT")
+	_flashes.text = tr("BOOT_FLASHES_ON") if Settings.data.get_value("flashes") else tr("BOOT_FLASHES_OFF")
+	_continue.text = tr("BOOT_CONTINUE")
 
 
 func _step_language(direction: int) -> void:

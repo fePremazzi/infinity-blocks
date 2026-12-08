@@ -1,9 +1,10 @@
 class_name UiKit
 ## Peças visuais compartilhadas pelos menus (placeholder até a arte e as fontes das fatias 6 e 8).
 
+## Chaves dos nomes dos modos (Loc.t na hora de mostrar).
 const MODE_NAMES := {
-	MatchConfig.Mode.MARATHON: "MARATONA", MatchConfig.Mode.SPRINT: "SPRINT",
-	MatchConfig.Mode.ULTRA: "ULTRA", MatchConfig.Mode.INFINITE: "INFINITO",
+	MatchConfig.Mode.MARATHON: "MODE_MARATHON", MatchConfig.Mode.SPRINT: "MODE_SPRINT",
+	MatchConfig.Mode.ULTRA: "MODE_ULTRA", MatchConfig.Mode.INFINITE: "MODE_INFINITE",
 }
 
 ## Menus na monogram (CC0), só no tamanho nativo (16) ou no dobro (32, títulos).

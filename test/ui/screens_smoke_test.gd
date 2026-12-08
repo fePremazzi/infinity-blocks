@@ -18,6 +18,12 @@ func before() -> void:
 	Settings.data.set_value("first_boot_done", true)
 
 
+## Os textos conferidos aqui são os do PT-BR, não os do idioma da máquina (o primeiro boot
+## aplica o idioma detectado no sistema).
+func before_test() -> void:
+	TranslationServer.set_locale("pt_BR")
+
+
 func test_every_screen_opens() -> void:
 	var config := MatchConfig.new()
 	config.mode = MatchConfig.Mode.SPRINT
@@ -54,7 +60,7 @@ func test_pause_options_only_have_the_tabs_that_do_not_change_the_match() -> voi
 	screen._pause()
 	screen._open_options()
 	await get_tree().process_frame
-	assert_array(screen._options._tabs).is_equal(["VÍDEO", "ÁUDIO", "ACESSIBILIDADE"])
+	assert_array(screen._options._tabs).is_equal(["OPT_TAB_VIDEO", "OPT_TAB_AUDIO", "OPT_TAB_ACCESSIBILITY"])
 	screen._options.closed.emit()
 	await get_tree().process_frame
 	assert_object(screen._options).is_null()
@@ -79,3 +85,30 @@ func test_controls_tab_shows_two_slots_per_command_for_each_device() -> void:
 	panel._change("device", 1)
 	await get_tree().process_frame
 	assert_str(panel._slots[["rotate_cw", 0]].text).is_equal(Bindings.name_of(Bindings.Device.JOYPAD, Settings.bindings.get_bind("rotate_cw", Bindings.Device.JOYPAD, 0)))
+
+
+func _texts(node: Node) -> Array:
+	var out := []
+	for c in node.find_children("*", "", true, false):
+		if (c is Label or c is Button) and c.text != "":
+			out.append(c.text)
+	return out
+
+
+func test_changing_the_language_in_options_translates_the_screen_at_once() -> void:
+	Settings.data.set_value("language", "pt_BR")
+	Settings.apply()
+	var panel: OptionsPanel = auto_free(OptionsPanel.new())
+	add_child(panel)
+	await get_tree().process_frame
+	assert_array(_texts(panel)).contains(["OPÇÕES", "GERAL"])
+	panel._change("language", 1)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var texts := _texts(panel)
+	assert_array(texts).contains(["OPTIONS", "GENERAL", "LANGUAGE"])
+	assert_array(texts).not_contains(["OPÇÕES", "GERAL"])
+	panel._change("language", -1)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_array(_texts(panel)).contains(["OPÇÕES", "IDIOMA"])

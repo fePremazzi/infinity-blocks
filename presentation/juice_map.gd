@@ -54,7 +54,7 @@ static func for_events(events: Array[SimEvent], settings: Dictionary) -> Array[D
 					shake = _stronger(shake, {"kind": "shake", "px": 2, "frames": 10, "dir": Vector2i.ZERO})
 					rumble = {"kind": "rumble", "strength": 0.6, "ms": 200}
 			SimEvent.LEVEL_UP:
-				out.append({"kind": "banner", "text": "NÍVEL %d" % e.data.level, "seconds": 1.0})
+				out.append({"kind": "banner", "text": Loc.f("BANNER_LEVEL", [e.data.level]), "seconds": 1.0})
 			SimEvent.HELD:
 				out.append({"kind": "hold_glow"})
 			SimEvent.HOLD_DENIED:

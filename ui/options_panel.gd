@@ -8,29 +8,31 @@ extends Control
 
 signal closed
 
+## Abas e linhas: chaves de texto (locale/strings.csv), traduzidas ao montar a tela.
 const TABS := {
-	"GERAL": [["language", "IDIOMA"], ["das", "DAS"], ["arr", "ARR"], ["soft_drop", "SOFT DROP"],
-		["next_count", "PRÓXIMAS PEÇAS"], ["ghost", "PEÇA FANTASMA"]],
-	"CONTROLES": [["vibration", "VIBRAÇÃO"]],
-	"VÍDEO": [["window_mode", "TELA"], ["scale", "ESCALA DA JANELA"], ["vsync", "VSYNC"],
-		["show_fps", "MOSTRAR FPS"]],
-	"ÁUDIO": [["master_volume", "VOLUME GERAL"], ["music_volume", "MÚSICA"], ["sfx_volume", "EFEITOS"],
-		["move_sound", "SOM DE MOVER"]],
-	"ACESSIBILIDADE": [["colorblind", "MODO DALTÔNICO"], ["shake", "TREMOR DE TELA"],
-		["flashes", "FLASHES"], ["plain_background", "FUNDO SIMPLES"]],
+	"OPT_TAB_GENERAL": [["language", "OPT_LANGUAGE"], ["das", "OPT_DAS"], ["arr", "OPT_ARR"], ["soft_drop", "OPT_SOFT_DROP"],
+		["next_count", "OPT_NEXT_COUNT"], ["ghost", "OPT_GHOST"]],
+	"OPT_TAB_CONTROLS": [["vibration", "OPT_VIBRATION"]],
+	"OPT_TAB_VIDEO": [["window_mode", "OPT_WINDOW_MODE"], ["scale", "OPT_SCALE"], ["vsync", "OPT_VSYNC"],
+		["show_fps", "OPT_SHOW_FPS"]],
+	"OPT_TAB_AUDIO": [["master_volume", "OPT_MASTER_VOLUME"], ["music_volume", "OPT_MUSIC_VOLUME"], ["sfx_volume", "OPT_SFX_VOLUME"],
+		["move_sound", "OPT_MOVE_SOUND"]],
+	"OPT_TAB_ACCESSIBILITY": [["colorblind", "OPT_COLORBLIND"], ["shake", "OPT_SHAKE"],
+		["flashes", "OPT_FLASHES"], ["plain_background", "OPT_PLAIN_BACKGROUND"]],
 }
-const MATCH_TABS := ["VÍDEO", "ÁUDIO", "ACESSIBILIDADE"]
+const MATCH_TABS := ["OPT_TAB_VIDEO", "OPT_TAB_AUDIO", "OPT_TAB_ACCESSIBILITY"]
+## Cada idioma no próprio idioma: não se traduz.
 const LANGUAGES := {"pt_BR": "PORTUGUÊS", "en": "ENGLISH"}
-const WINDOW_MODES := ["JANELA", "TELA CHEIA SEM BORDA", "TELA CHEIA EXCLUSIVA"]
+const WINDOW_MODES := ["OPT_WINDOWED", "OPT_BORDERLESS", "OPT_EXCLUSIVE"]
 const ROW_WIDTH := 360
 const ACTION_NAMES := {
-	"move_left": "MOVER ←", "move_right": "MOVER →", "soft_drop": "SOFT DROP", "hard_drop": "HARD DROP",
-	"rotate_cw": "GIRAR HORÁRIO", "rotate_ccw": "GIRAR ANTI-HORÁRIO", "hold": "HOLD", "restart": "REINICIAR",
+	"move_left": "ACT_MOVE_LEFT", "move_right": "ACT_MOVE_RIGHT", "soft_drop": "ACT_SOFT_DROP", "hard_drop": "ACT_HARD_DROP",
+	"rotate_cw": "ACT_ROTATE_CW", "rotate_ccw": "ACT_ROTATE_CCW", "hold": "ACT_HOLD", "restart": "ACT_RESTART",
 }
-const DEVICE_NAMES := {Bindings.Device.KEYBOARD: "TECLADO", Bindings.Device.JOYPAD: "CONTROLE"}
+const DEVICE_NAMES := {Bindings.Device.KEYBOARD: "DEVICE_KEYBOARD", Bindings.Device.JOYPAD: "DEVICE_JOYPAD"}
 const CAPTURE_SECONDS := 5.0
-const HINT := "Enter/A muda · Delete/X limpa · Esc volta e salva"
-const ERRORS := {"reserved": "TECLA RESERVADA", "last_bind": "O COMANDO FICARIA SEM TECLA"}
+const HINT := "OPT_HINT_CONTROLS"
+const ERRORS := {"reserved": "OPT_ERR_RESERVED", "last_bind": "OPT_ERR_LAST_BIND"}
 
 var in_match := false
 
@@ -52,13 +54,21 @@ var _footer: Label
 func _ready() -> void:
 	UiKit.setup(self)
 	_tabs = MATCH_TABS if in_match else TABS.keys()
+	_build()
+
+
+## Monta a tela inteira; trocar o idioma monta de novo, já traduzida.
+func _build() -> void:
+	for c in get_children():
+		remove_child(c)
+		c.queue_free()
 	_header = HBoxContainer.new()
 	_header.add_theme_constant_override("separation", 4)
 	_header.alignment = BoxContainer.ALIGNMENT_CENTER
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 3)
-	_footer = UiKit.label("◀ Q / LB    E / RB ▶    ←/→ muda    Esc volta e salva", 8, Palette.LABEL)
-	UiKit.centered_column(self, [UiKit.label("OPÇÕES", 16), _header, Control.new(), _rows, Control.new(), _footer], 6)
+	_footer = UiKit.label(tr("OPT_FOOTER"), 8, Palette.LABEL)
+	UiKit.centered_column(self, [UiKit.label(tr("MENU_OPTIONS"), 16), _header, Control.new(), _rows, Control.new(), _footer], 6)
 	_show_tab()
 
 
@@ -70,29 +80,29 @@ func _show_tab() -> void:
 	_capture = []
 	for i in _tabs.size():
 		var tab := Button.new()
-		tab.text = _tabs[i]
+		tab.text = tr(_tabs[i])
 		tab.focus_mode = Control.FOCUS_NONE
 		tab.add_theme_color_override("font_color", Palette.VALUE if i == _tab else Palette.LABEL)
 		tab.pressed.connect(_switch_tab.bind(i - _tab))
 		_header.add_child(tab)
 	var first: Button = null
-	_footer.visible = _tabs[_tab] != "CONTROLES"
-	if _tabs[_tab] == "CONTROLES":
-		first = _value_row("device", "DISPOSITIVO")
+	_footer.visible = _tabs[_tab] != "OPT_TAB_CONTROLS"
+	if _tabs[_tab] == "OPT_TAB_CONTROLS":
+		first = _value_row("device", "OPT_DEVICE")
 		_build_bindings()
 	for row: Array in TABS[_tabs[_tab]]:
 		var b := _value_row(row[0], row[1])
 		first = first if first != null else b
-	if _tabs[_tab] == "CONTROLES":
-		_rows.add_child(UiKit.button("RESTAURAR PADRÃO DO " + DEVICE_NAMES[_device], _restore_controls, ROW_WIDTH))
-		_message = UiKit.label(HINT, 8, Palette.LABEL)
+	if _tabs[_tab] == "OPT_TAB_CONTROLS":
+		_rows.add_child(UiKit.button(tr("OPT_RESTORE") % tr(DEVICE_NAMES[_device]), _restore_controls, ROW_WIDTH))
+		_message = UiKit.label(tr(HINT), 8, Palette.LABEL)
 		_rows.add_child(_message)
 	first.grab_focus.call_deferred()
 
 
 ## Linha "NOME  ◀ valor ▶" que muda com ←/→.
 func _value_row(key: String, text: String) -> Button:
-	var b := UiKit.button(text, _change.bind(key, 1), ROW_WIDTH)
+	var b := UiKit.button(tr(text), _change.bind(key, 1), ROW_WIDTH)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var value := UiKit.label("", 12, Palette.QUAD_TEXT, HORIZONTAL_ALIGNMENT_RIGHT)
 	value.name = "Value"
@@ -113,7 +123,7 @@ func _build_bindings() -> void:
 		var row := HBoxContainer.new()
 		row.custom_minimum_size = Vector2(ROW_WIDTH, 0)
 		row.add_theme_constant_override("separation", 4)
-		var name_label := UiKit.label(ACTION_NAMES[action], 10, Palette.VALUE, HORIZONTAL_ALIGNMENT_LEFT)
+		var name_label := UiKit.label(tr(ACTION_NAMES[action]), 10, Palette.VALUE, HORIZONTAL_ALIGNMENT_LEFT)
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(name_label)
 		for slot in Bindings.SLOTS:
@@ -134,13 +144,13 @@ func _refresh_slots() -> void:
 func _start_capture(action: String, slot: int) -> void:
 	_capture = [action, slot]
 	_capture_left = CAPTURE_SECONDS
-	_say("PRESSIONE %s PARA %s… (Esc cancela)" % ["UMA TECLA" if _device == Bindings.Device.KEYBOARD else "UM BOTÃO", ACTION_NAMES[action]])
+	_say(tr("OPT_PRESS") % [tr("OPT_A_KEY") if _device == Bindings.Device.KEYBOARD else tr("OPT_A_BUTTON"), tr(ACTION_NAMES[action])])
 	_refresh_slots()
 
 
 func _end_capture(text := "") -> void:
 	_capture = []
-	_say(text if text != "" else HINT)
+	_say(text if text != "" else tr(HINT))
 	_refresh_slots()
 
 
@@ -154,7 +164,7 @@ func _process(delta: float) -> void:
 		return
 	_capture_left -= delta
 	if _capture_left <= 0.0:
-		_end_capture("TEMPO ESGOTADO")
+		_end_capture(tr("OPT_TIMEOUT"))
 
 
 ## A captura vem antes da navegação: a tecla escolhida não pode mover o foco.
@@ -165,7 +175,7 @@ func _input(event: InputEvent) -> void:
 	var cancel: bool = (event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE) \
 		or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START)
 	if cancel:
-		_end_capture("CANCELADO")
+		_end_capture(tr("OPT_CANCELED"))
 		return
 	var code := Bindings.code_of(_device, event)
 	if code == Bindings.EMPTY:
@@ -177,9 +187,9 @@ func _input(event: InputEvent) -> void:
 func _after_bind_change(result: Bindings.Result) -> void:
 	var text := ""
 	if not result.ok:
-		text = ERRORS[result.error]
+		text = tr(ERRORS[result.error])
 	elif result.swapped_with != "":
-		text = "TROCADO COM " + ACTION_NAMES[result.swapped_with]
+		text = tr("OPT_SWAPPED") % tr(ACTION_NAMES[result.swapped_with])
 	Settings.bindings.apply_to_input_map()
 	_end_capture(text)
 
@@ -207,6 +217,9 @@ func _change(key: String, direction: int) -> void:
 	if key == "scale" and Settings.data.get_value("scale") > Settings.max_scale():
 		Settings.data.set_value("scale", Settings.max_scale())
 	Settings.apply()
+	if key == "language":
+		_build()
+		return
 	_refresh(key)
 
 
@@ -216,33 +229,33 @@ func _restore_controls() -> void:
 	Settings.bindings.apply_to_input_map()
 	_refresh("vibration")
 	_refresh_slots()
-	_say("PADRÃO DO %s RESTAURADO" % DEVICE_NAMES[_device])
+	_say(tr("OPT_RESTORED") % tr(DEVICE_NAMES[_device]))
 
 
 func _refresh(key: String) -> void:
 	var value: Label = _buttons[key].get_node("Value")
 	if key == "device":
-		value.text = "◀ %s ▶" % DEVICE_NAMES[_device]
+		value.text = "◀ %s ▶" % tr(DEVICE_NAMES[_device])
 	else:
 		value.text = "◀ %s ▶" % format_value(key, Settings.data.get_value(key))
 
 
 static func format_value(key: String, value: Variant) -> String:
 	if value is bool:
-		return "LIGADO" if value else "DESLIGADO"
+		return Loc.t("OPT_ON") if value else Loc.t("OPT_OFF")
 	match key:
 		"language":
 			return LANGUAGES[value]
 		"das":
 			return "%d ms" % _ms(value)
 		"arr":
-			return "INSTANTÂNEO" if value == 0 else "%d ms" % _ms(value)
+			return Loc.t("OPT_INSTANT") if value == 0 else "%d ms" % _ms(value)
 		"soft_drop":
-			return "INSTANTÂNEO" if value == 0 else "×%d" % value
+			return Loc.t("OPT_INSTANT") if value == 0 else "×%d" % value
 		"window_mode":
-			return WINDOW_MODES[value]
+			return Loc.t(WINDOW_MODES[value])
 		"scale":
-			return "AUTO" if value == 0 else "%d×" % value
+			return Loc.t("OPT_AUTO") if value == 0 else "%d×" % value
 		"vibration", "master_volume", "music_volume", "sfx_volume":
 			return "%d%%" % value
 	return str(value)

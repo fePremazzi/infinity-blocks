@@ -2,7 +2,7 @@ extends Control
 ## Recordes: abas Maratona, Sprint, Ultra (top 10) e Estatísticas. LB/RB, Q/E ou ←/→ trocam de aba.
 
 const M := MatchConfig.Mode
-const TABS := ["MARATONA", "SPRINT", "ULTRA", "ESTATÍSTICAS"]
+const TABS := ["MODE_MARATHON", "MODE_SPRINT", "MODE_ULTRA", "REC_TAB_STATS"]
 const TAB_MODES := [M.MARATHON, M.SPRINT, M.ULTRA]
 
 var _tab := 0
@@ -17,7 +17,7 @@ func _ready() -> void:
 	_body.add_theme_constant_override("h_separation", 18)
 	_body.add_theme_constant_override("v_separation", 2)
 	var column := UiKit.centered_column(self, [_header, _body, Control.new(),
-		UiKit.label("◀ Q / LB      E / RB ▶      Esc volta", 8, Palette.LABEL)], 8)
+		UiKit.label(tr("REC_FOOTER"), 8, Palette.LABEL)], 8)
 	_body.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.custom_minimum_size = Vector2(420, 0)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -44,7 +44,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _show() -> void:
 	var parts: Array[String] = []
 	for i in TABS.size():
-		parts.append("[%s]" % TABS[i] if i == _tab else TABS[i])
+		parts.append("[%s]" % tr(TABS[i]) if i == _tab else tr(TABS[i]))
 	_header.text = "   ".join(parts)
 	for c in _body.get_children():
 		c.queue_free()
@@ -63,11 +63,11 @@ func _show_top(mode: int) -> void:
 	var headers: Array
 	match mode:
 		M.SPRINT:
-			headers = ["#", "TEMPO", "PPS", "DATA"]
+			headers = ["#", tr("REC_TIME"), "PPS", tr("REC_DATE")]
 		M.ULTRA:
-			headers = ["#", "PONTOS", "LINHAS", "DATA"]
+			headers = ["#", tr("REC_SCORE"), tr("REC_LINES"), tr("REC_DATE")]
 		_:
-			headers = ["#", "PONTOS", "NÍVEL", "LINHAS", "DATA"]
+			headers = ["#", tr("REC_SCORE"), tr("REC_LEVEL"), tr("REC_LINES"), tr("REC_DATE")]
 	_body.columns = headers.size()
 	_row(headers, Palette.LABEL)
 	var top := SaveStore.records.top(mode)
@@ -95,15 +95,15 @@ func _show_stats() -> void:
 	var t: Dictionary = d.tspins
 	_body.columns = 2
 	for line: Array in [
-		["PARTIDAS", "%d  (M %d · S %d · U %d · ∞ %d)" % [m.marathon + m.sprint + m.ultra + m.infinite, m.marathon, m.sprint, m.ultra, m.infinite]],
-		["LINHAS", str(d.lines)],
-		["PEÇAS", str(d.pieces)],
-		["TEMPO JOGADO", UiKit.clock_ms(d.time_ms)],
-		["QUADRAS", str(d.quads)],
+		[tr("STAT_MATCHES"), "%d  (M %d · S %d · U %d · ∞ %d)" % [m.marathon + m.sprint + m.ultra + m.infinite, m.marathon, m.sprint, m.ultra, m.infinite]],
+		[tr("REC_LINES"), str(d.lines)],
+		[tr("STAT_PIECES"), str(d.pieces)],
+		[tr("STAT_PLAYTIME"), UiKit.clock_ms(d.time_ms)],
+		[tr("STAT_QUADS"), str(d.quads)],
 		["T-SPINS", "%d  (0: %d · MINI %d · 1: %d · 2: %d · 3: %d)" % [t.zero + t.mini + t.single + t.double + t.triple, t.zero, t.mini, t.single, t.double, t.triple]],
 		["PERFECT CLEARS", str(d.perfect_clears)],
-		["MAIOR COMBO", str(d.max_combo)],
-		["MAIOR SEQUÊNCIA B2B", str(d.max_b2b)],
+		[tr("STAT_MAX_COMBO"), str(d.max_combo)],
+		[tr("STAT_MAX_B2B"), str(d.max_b2b)],
 	]:
 		_body.add_child(UiKit.label(line[0], 10, Palette.LABEL, HORIZONTAL_ALIGNMENT_RIGHT))
 		_body.add_child(UiKit.label(line[1], 10, Palette.VALUE, HORIZONTAL_ALIGNMENT_LEFT))

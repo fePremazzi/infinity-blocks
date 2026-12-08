@@ -254,6 +254,16 @@ Nenhum efeito pode atrasar o jogo: a próxima Peça nasce no mesmo tempo de ante
 - [ ] **Flashes desligados**: sem brilho branco no texto e no banner; moldura da Quadra/PC acende só 1 tom; o Perigo fica com moldura vermelha fixa (sem pulsar); sem estouro de estrelas no fundo (a explosão de partículas continua).
 - [ ] **Fundo simples**: sem estouro de estrelas.
 
+## Fatia 8: localização
+
+- [ ] **Primeiro boot** (apague `%APPDATA%\Godot\app_userdata\Infinity Blocks\settings.cfg` antes): o idioma vem do sistema (português → PORTUGUÊS, qualquer outro → ENGLISH); ←/→ no botão de idioma troca na hora o aviso e os botões.
+- [ ] **Troca nas Opções** (Geral › Idioma): a tela de Opções muda de idioma na hora, sem sair; voltar ao Menu mostra o Menu no idioma novo; a escolha fica salva ao reabrir o jogo.
+- [ ] **Em inglês, passe por todas as telas**: Menu, Seleção de modo (regras, LEVEL/SPEED, BEST), Opções (todas as abas, valores ON/OFF/INSTANT/AUTO, Controles com KEYBOARD/CONTROLLER e as mensagens de captura), Recordes e Estatísticas, Créditos, Pausa (CONTINUE, RESTART, OPTIONS, QUIT TO MENU, confirmação), HUD (SCORE, LEVEL, LINES, TIME; LEFT e PIECES no Sprint), texto de ação (DOUBLE, TRIPLE, QUAD, T-SPIN … SINGLE), LEVEL N, overlays (PAUSED, GAME OVER, COMPLETE!, TIME!, VICTORY!, RESTART?) e Resultados.
+- [ ] **Nada cortado nem com caractere faltando** (quadrado no lugar de letra) nos dois idiomas, inclusive acentos no PT-BR.
+- [ ] **Jargão igual nos dois idiomas**: T-SPIN, B2B, COMBO, PERFECT CLEAR, SOFT DROP, HARD DROP, HOLD, DAS, ARR.
+- [ ] **Recordes e Estatísticas não mudam** ao trocar o idioma.
+- [ ] Sabido: a coluna "uso" dos Créditos vem do CREDITS.md e fica em português.
+
 ---
 
 ## Problemas encontrados

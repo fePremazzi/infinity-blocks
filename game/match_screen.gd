@@ -113,10 +113,10 @@ func _on_sim_events(_tick: int, events: Array[SimEvent]) -> void:
 			Background.glow()
 		if e.type == SimEvent.TOP_OUT:
 			_hud.overlay = HudView.Overlay.GAME_OVER
-			_end("GAME OVER")
+			_end("RESULT_GAME_OVER")
 		elif e.type == SimEvent.MODE_FINISHED:
 			_hud.overlay = HudView.Overlay.VICTORY
-			_end({M.MARATHON: "VITÓRIA", M.ULTRA: "TEMPO!"}.get(_config.mode, "FIM"))
+			_end({M.MARATHON: "RESULT_VICTORY", M.ULTRA: "RESULT_TIME_UP"}.get(_config.mode, "RESULT_END"))
 
 
 ## Efeitos visuais e vibração dos eventos (JuiceMap), com as opções do momento.
@@ -200,11 +200,11 @@ func _show_menu(buttons: Array) -> void:
 
 
 func _pause_buttons() -> Array:
-	var buttons: Array = [UiKit.button("CONTINUAR", _start_resume)]
+	var buttons: Array = [UiKit.button(tr("PAUSE_CONTINUE"), _start_resume)]
 	if _config.mode != M.INFINITE:
-		buttons.append(UiKit.button("REINICIAR", _new_match))
-	buttons.append(UiKit.button("OPÇÕES", _open_options))
-	buttons.append(UiKit.button("SAIR PARA O MENU", _ask_quit))
+		buttons.append(UiKit.button(tr("ACT_RESTART"), _new_match))
+	buttons.append(UiKit.button(tr("MENU_OPTIONS"), _open_options))
+	buttons.append(UiKit.button(tr("PAUSE_QUIT"), _ask_quit))
 	return buttons
 
 
@@ -229,7 +229,7 @@ func _ask_quit() -> void:
 		_quit_to_results()
 		return
 	_hud.overlay = HudView.Overlay.CONFIRM_QUIT
-	_show_menu([UiKit.button("NÃO", _pause), UiKit.button("SIM, SAIR", _quit_to_menu)])
+	_show_menu([UiKit.button(tr("PAUSE_NO"), _pause), UiKit.button(tr("PAUSE_YES_QUIT"), _quit_to_menu)])
 
 
 func _quit_to_menu() -> void:
@@ -245,7 +245,7 @@ func _quit_to_results() -> void:
 	_tally.add_to(SaveStore.stats, sim)
 	SaveStore.save_all()
 	SceneRouter.goto(SceneRouter.RESULTS, {
-		"config": _config, "record": _tally.record(sim, "", "", ""), "rank": 0, "title": "FIM",
+		"config": _config, "record": _tally.record(sim, "", "", ""), "rank": 0, "title": "RESULT_END",
 	})
 
 
