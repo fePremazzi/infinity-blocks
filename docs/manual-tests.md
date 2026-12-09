@@ -256,7 +256,7 @@ Nenhum efeito pode atrasar o jogo: a próxima Peça nasce no mesmo tempo de ante
 
 ## Fatia 8: localização
 
-- [ ] **Primeiro boot** (apague `%APPDATA%\Godot\app_userdata\Infinity Blocks\settings.cfg` antes): o idioma vem do sistema (português → PORTUGUÊS, qualquer outro → ENGLISH); ←/→ no botão de idioma troca na hora o aviso e os botões.
+- [ ] **Primeiro boot** (apague `%APPDATA%\Infinity Blocks\settings.cfg` antes): o idioma vem do sistema (português → PORTUGUÊS, qualquer outro → ENGLISH); ←/→ no botão de idioma troca na hora o aviso e os botões.
 - [ ] **Troca nas Opções** (Geral › Idioma): a tela de Opções muda de idioma na hora, sem sair; voltar ao Menu mostra o Menu no idioma novo; a escolha fica salva ao reabrir o jogo.
 - [ ] **Em inglês, passe por todas as telas**: Menu, Seleção de modo (regras, LEVEL/SPEED, BEST), Opções (todas as abas, valores ON/OFF/INSTANT/AUTO, Controles com KEYBOARD/CONTROLLER e as mensagens de captura), Recordes e Estatísticas, Créditos, Pausa (CONTINUE, RESTART, OPTIONS, QUIT TO MENU, confirmação), HUD (SCORE, LEVEL, LINES, TIME; LEFT e PIECES no Sprint), texto de ação (DOUBLE, TRIPLE, QUAD, T-SPIN … SINGLE), LEVEL N, overlays (PAUSED, GAME OVER, COMPLETE!, TIME!, VICTORY!, RESTART?) e Resultados.
 - [ ] **Nada cortado nem com caractere faltando** (quadrado no lugar de letra) nos dois idiomas, inclusive acentos no PT-BR.
@@ -273,7 +273,7 @@ Gere o build com `GODOT_BIN=<seu Godot console> bash tools/build_windows.sh 0.1.
 - [ ] **Propriedades › Detalhes** do .exe: produto "Infinity Blocks", empresa "fePremazzi", versão do arquivo 0.1.0.0, versão do produto 0.1.0-beta.1.
 - [ ] **Menu**: "v0.1.0-beta.1" pequeno no canto de baixo à direita.
 - [ ] **SmartScreen**: o Windows avisa ("O Windows protegeu o computador") por ser um .exe sem assinatura; "Mais informações › Executar assim mesmo" abre o jogo.
-- [ ] **Tudo do jogo funciona no build**: Créditos (lidos do CREDITS.md dentro do .pck), as duas línguas, músicas e efeitos, Regiões, recordes salvos em `%APPDATA%\Godot\app_userdata\Infinity Blocks`.
+- [ ] **Tudo do jogo funciona no build**: Créditos (lidos do CREDITS.md dentro do .pck), as duas línguas, músicas e efeitos, Regiões, recordes salvos em `%APPDATA%\Infinity Blocks`.
 - [ ] Sair pelo SAIR e pelo X fecha sem travar.
 
 ---

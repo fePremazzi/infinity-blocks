@@ -64,7 +64,7 @@ Nenhum upload manual: o `release.yml` envia o build com o butler (canal `windows
 
 ### Windows SmartScreen
 
-The game is not code-signed yet, so Windows may show **"Windows protected your PC"** the first time you open it. Click **More info → Run anyway**. The game does not need administrator rights and saves only to `%APPDATA%\Godot\app_userdata\Infinity Blocks`.
+The game is not code-signed yet, so Windows may show **"Windows protected your PC"** the first time you open it. Click **More info → Run anyway**. The game does not need administrator rights and saves only to `%APPDATA%\Infinity Blocks`.
 
 ### Photosensitivity warning
 
