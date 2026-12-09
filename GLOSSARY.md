@@ -88,3 +88,7 @@ _Avoid_: feature, suporte
 **Porte** (Port):
 O trabalho de levar o jogo a uma Plataforma nova.
 _Avoid_: conversão, adaptação
+
+**Controles de toque** (Touch controls):
+Os botões desenhados na tela do celular, que apertam as mesmas ações do teclado e do controle.
+_Avoid_: joystick virtual, gamepad virtual
