@@ -1,0 +1,105 @@
+# Descartável (ticket #26 do mapa de plataformas): gera builds da Godot 4.7.2 para teste nos aparelhos.
+# Só roda neste branch, que nunca é mergeado.
+name: Teste Godot 4.7.2
+
+on:
+  push:
+    branches: ['test/godot-472']
+
+env:
+  GODOT_VERSION: 4.7.2-stable
+  GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+  TPZ_SHA512: ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079
+
+jobs:
+  export:
+    name: Exportar com a 4.7.2
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/cache@v4
+        with:
+          path: .ci472
+          key: godot-${{ env.GODOT_VERSION }}-test
+
+      - name: Baixar Godot e templates (SHA-512 conferido)
+        run: |
+          set -euo pipefail
+          mkdir -p .ci472
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}"
+          zip="Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          tpz="Godot_v${GODOT_VERSION}_export_templates.tpz"
+          [ -f ".ci472/$zip" ] || curl -fsSL -o ".ci472/$zip" "$base/$zip"
+          [ -f ".ci472/$tpz" ] || curl -fsSL -o ".ci472/$tpz" "$base/$tpz"
+          echo "$GODOT_SHA512  .ci472/$zip" | sha512sum -c -
+          echo "$TPZ_SHA512  .ci472/$tpz" | sha512sum -c -
+          unzip -oq ".ci472/$zip" -d "$HOME/godot"
+          echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" >> "$GITHUB_ENV"
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}"
+          mkdir -p "$dest"
+          unzip -joq ".ci472/$tpz" -d "$dest"
+          ls "$dest"
+
+      - name: Configurar Android (SDK do runner, JDK 17, keystore de debug)
+        run: |
+          set -euo pipefail
+          ks="$HOME/debug.keystore"
+          "$JAVA_HOME_17_X64/bin/keytool" -genkeypair -v -keystore "$ks" -storepass android -alias androiddebugkey \
+            -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p "$HOME/.config/godot"
+          for f in editor_settings-4.tres editor_settings-4.7.tres; do
+            cat > "$HOME/.config/godot/$f" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          export/android/debug_keystore = "$ks"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+            sed -i 's/^          //' "$HOME/.config/godot/$f"
+          done
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$ks" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+
+      - name: Importar o projeto
+        run: |
+          "$GODOT" --headless --import --path . 2>&1 | tail -40 || true
+
+      - name: Exportar
+        run: |
+          set -uo pipefail
+          mkdir -p build/android build/macos build/ios build/windows
+          ok=0
+          for spec in "debug|Android|build/android/InfinityBlocks.apk" \
+                      "release|macOS|build/macos/InfinityBlocks.zip" \
+                      "debug|iOS|build/ios/InfinityBlocks.ipa" \
+                      "release|Windows|build/windows/InfinityBlocks.exe"; do
+            IFS='|' read -r mode name out <<< "$spec"
+            echo "::group::$name"
+            "$GODOT" --headless --path . "--export-$mode" "$name" "$out" 2>&1 | tail -60 || true
+            echo "::endgroup::"
+          done
+          find build -maxdepth 2 -type f -exec ls -la {} \;
+          (cd build/ios && zip -qry ../InfinityBlocks-ios-xcode.zip .) || true
+          (cd build/windows && zip -qry ../InfinityBlocks-windows.zip .) || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: build/android/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-zip
+          path: build/macos/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-xcode-project
+          path: build/InfinityBlocks-ios-xcode.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: build/InfinityBlocks-windows.zip
