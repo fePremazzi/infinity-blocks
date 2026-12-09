@@ -74,3 +74,21 @@ Modo em que o jogador faz a maior pontuação possível num tempo fixo.
 **Infinito** (Infinity):
 Modo zen, sem *game over* nem limite.
 _Avoid_: zen, endless
+
+## Plataformas
+
+**Plataforma** (Platform):
+O sistema em que o jogo roda: Windows, macOS, Linux, Web, Android ou iOS.
+_Avoid_: versão Android, build mobile (versão é o número de release)
+
+**Capacidade** (Capability):
+Algo que uma Plataforma permite ou não ao jogo, como sair, ter janela, receber toque ou ter um botão Voltar do sistema.
+_Avoid_: feature, suporte
+
+**Porte** (Port):
+O trabalho de levar o jogo a uma Plataforma nova.
+_Avoid_: conversão, adaptação
+
+**Controles de toque** (Touch controls):
+Os botões desenhados na tela do celular, que apertam as mesmas ações do teclado e do controle.
+_Avoid_: joystick virtual, gamepad virtual
