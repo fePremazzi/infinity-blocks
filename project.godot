@@ -19,6 +19,10 @@ run/main_scene="res://ui/splash.tscn"
 config/icon="res://assets/icons/icon.png"
 config/windows_native_icon="res://assets/icons/icon.ico"
 
+[audio]
+
+general/default_playback_type.web=0
+
 [autoload]
 
 InputDevices="*res://autoload/input_devices.gd"
@@ -27,6 +31,7 @@ AudioDirector="*res://autoload/audio_director.gd"
 Background="*res://autoload/background.gd"
 SaveStore="*res://autoload/save_store.gd"
 SceneRouter="*res://autoload/scene_router.gd"
+TouchPrototype="*res://prototype/touch_prototype.gd"
 
 [display]
 

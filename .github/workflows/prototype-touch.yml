@@ -1,0 +1,42 @@
+# Descartável (ticket #32 do mapa de plataformas): build Web do protótipo dos Controles de toque.
+# Só roda neste branch, que nunca é mergeado.
+name: Protótipo de toque (Web)
+
+on:
+  push:
+    branches: ['prototype/touch-controls']
+
+jobs:
+  web:
+    name: Exportar Web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .ci
+          key: godot-4.4.1-web-proto
+      - name: Godot 4.4.1 e templates Web (SHA-512 conferido)
+        run: |
+          set -euo pipefail
+          source tools/ci/install_godot.sh
+          echo "GODOT=$GODOT_BIN" >> "$GITHUB_ENV"
+          tpz="Godot_v4.4.1-stable_export_templates.tpz"
+          sha=$(sed -n 's/^SHA512="\(.*\)"/\1/p' tools/ci/install_templates.sh)
+          [ -f ".ci/$tpz" ] || curl -fsSL -o ".ci/$tpz" "https://github.com/godotengine/godot/releases/download/4.4.1-stable/$tpz"
+          echo "$sha  .ci/$tpz" | sha512sum -c -
+          dest="$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          mkdir -p "$dest"
+          unzip -joq ".ci/$tpz" "templates/web_nothreads_release.zip" "templates/web_nothreads_debug.zip" "templates/version.txt" -d "$dest"
+      - name: Importar e exportar
+        run: |
+          set -uo pipefail
+          "$GODOT" --headless --path . --import > /dev/null 2>&1 || true
+          mkdir -p build/web
+          "$GODOT" --headless --path . --export-release "Web" build/web/index.html 2>&1 | tail -30
+          ls -la build/web
+          test -f build/web/index.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-prototipo-toque
+          path: build/web/
