@@ -40,3 +40,25 @@ jobs:
         with:
           name: web-prototipo-toque
           path: build/web/
+
+  itch:
+    name: itch.io (rascunho do protótipo)
+    needs: web
+    runs-on: ubuntu-latest
+    # Mesma chave do butler do release.yml; o environment "release" pede aprovação manual do dono.
+    environment: release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-prototipo-toque
+          path: web
+      - name: Enviar com o butler para o projeto separado do protótipo
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+        run: |
+          set -euo pipefail
+          target="${ITCH_TARGET%%/*}/infinity-blocks-touch-proto:html5"
+          curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler && chmod +x butler/butler
+          ./butler/butler push web "$target" --userversion "proto-${GITHUB_SHA::7}"
