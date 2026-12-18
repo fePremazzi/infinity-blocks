@@ -278,6 +278,23 @@ Gere o build com `GODOT_BIN=<seu Godot console> bash tools/build_windows.sh 0.1.
 
 ---
 
+## Pendente: Godot 4.7.2 em outros aparelhos
+
+Testes que ficaram para depois no ticket [Testar a 4.7.2 nos seus aparelhos](https://github.com/fePremazzi/infinity-blocks/issues/26). Os builds vêm do workflow descartável `Teste Godot 4.7.2` (branch `test/godot-472`, artifacts `ios-xcode-project` e `windows`); se os artifacts tiverem expirado, rode o workflow de novo.
+
+### iOS (Mac com Xcode 26 e iPhone no cabo)
+
+- [ ] O projeto do artifact `ios-xcode-project` abre no Xcode 26 e compila com o Personal Team em **Signing & Capabilities** (troque o Bundle Identifier se o Xcode reclamar).
+- [ ] Com o Modo de Desenvolvedor ligado e o desenvolvedor confiado em Ajustes › Geral › VPN e Gerenciamento de Dispositivo, o jogo abre no iPhone deitado, com som, e os menus respondem ao toque.
+
+### Controle no Windows (SDL3 da 4.7.2)
+
+- [ ] Com o build do artifact `windows`, o controle navega nos menus e joga uma partida inteira (mover, girar nos dois sentidos, hold, hard drop, pausa).
+- [ ] A vibração funciona.
+- [ ] Em Opções › Controles, os nomes dos botões do controle aparecem certos.
+
+---
+
 ## Problemas encontrados
 
 | Data | Fatia | O que aconteceu | Como reproduzir |
